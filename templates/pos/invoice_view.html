@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoice {{ bill.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Top Bar Controls (Hidden in Print) -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print flex-wrap gap-2">
+        <a href="{{ url_for('bills_list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Invoices
+        </a>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('pos_checkout') }}" class="btn btn-outline-primary">
+                <i class="bi bi-plus-lg me-1"></i> New POS Bill
+            </a>
+            <a href="{{ url_for('bill_whatsapp_send', id=bill.id) }}" target="_blank" class="btn btn-success fw-bold shadow-sm">
+                <i class="bi bi-whatsapp me-1"></i> Send on WhatsApp
+            </a>
+            <button onclick="window.print()" class="btn btn-primary fw-bold shadow-sm">
+                <i class="bi bi-printer me-1"></i> Print Invoice
+            </button>
+        </div>
+    </div>
+
+    <!-- Printable Invoice Container -->
+    <div class="invoice-box printable-area">
+        <!-- Header -->
+        <div class="row align-items-center border-bottom pb-4 mb-4">
+            <div class="col-sm-7">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <div class="brand-icon" style="width: 36px; height: 36px; font-size: 1.1rem;">
+                        <i class="bi bi-scissors"></i>
+                    </div>
+                    <h3 class="fw-bold text-dark mb-0">{{ settings.salon_name }}</h3>
+                </div>
+                <p class="text-muted small mb-0">{{ settings.salon_tagline }}</p>
+                <p class="text-muted small mb-0">{{ settings.salon_address }}</p>
+                <p class="text-muted small mb-0">Phone: {{ settings.salon_phone }} | Email: {{ settings.salon_email }}</p>
+            </div>
+            <div class="col-sm-5 text-sm-end mt-3 mt-sm-0">
+                <h4 class="fw-bold text-primary mb-1">INVOICE</h4>
+                <div class="fw-bold fs-6 text-dark">{{ bill.invoice_number }}</div>
+                <div class="text-muted small">Date: {{ bill.created_at | datetime_format('%B %d, %Y') }}</div>
+                <div class="text-muted small">Time: {{ bill.created_at | datetime_format('%I:%M %p') }}</div>
+                <span class="badge bg-success mt-2">PAID</span>
+            </div>
+        </div>
+
+        <!-- Bill To & Payment Info -->
+        <div class="row mb-4">
+            <div class="col-sm-6">
+                <h6 class="fw-bold text-muted small text-uppercase mb-2">Billed To (Client):</h6>
+                <h5 class="fw-bold text-dark mb-1">{{ bill.customer_name }}</h5>
+                <div class="text-muted small"><i class="bi bi-telephone me-1"></i> {{ bill.customer_phone }}</div>
+                {% if bill.customer_email %}
+                <div class="text-muted small"><i class="bi bi-envelope me-1"></i> {{ bill.customer_email }}</div>
+                {% endif %}
+            </div>
+            <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
+                <h6 class="fw-bold text-muted small text-uppercase mb-2">Transaction Details:</h6>
+                <div class="small"><span class="text-muted">Payment Method:</span> <strong>{{ bill.payment_method }}</strong></div>
+                <div class="small"><span class="text-muted">Attending Stylist:</span> <strong>{{ bill.staff_name or 'General Front Desk' }}</strong></div>
+                {% if bill.appointment_id %}
+                <div class="small"><span class="text-muted">Appointment Ref:</span> <strong>#{{ bill.appointment_id }}</strong></div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Service Line Items -->
+        <div class="table-responsive mb-4">
+            <table class="table table-bordered align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 50px;" class="text-center">#</th>
+                        <th>Service / Treatment Description</th>
+                        <th>Performed By</th>
+                        <th class="text-center" style="width: 80px;">Qty</th>
+                        <th class="text-end" style="width: 120px;">Unit Price</th>
+                        <th class="text-end" style="width: 120px;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for itm in items %}
+                    <tr>
+                        <td class="text-center text-muted">{{ loop.index }}</td>
+                        <td>
+                            <div class="fw-bold text-dark">{{ itm.service_name }}</div>
+                        </td>
+                        <td>
+                            <small class="text-muted">{{ itm.performer_name or 'Salon Team' }}</small>
+                        </td>
+                        <td class="text-center">{{ itm.quantity }}</td>
+                        <td class="text-end">{{ itm.unit_price | currency }}</td>
+                        <td class="text-end fw-semibold text-dark">{{ itm.total_price | currency }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Calculations Summary -->
+        <div class="row justify-content-end mb-4">
+            <div class="col-md-6 col-lg-5">
+                <div class="bg-light p-3 rounded border">
+                    <div class="d-flex justify-content-between mb-2 small text-muted">
+                        <span>Subtotal:</span>
+                        <span class="fw-semibold text-dark">{{ bill.subtotal | currency }}</span>
+                    </div>
+                    {% if bill.discount_amount > 0 %}
+                    <div class="d-flex justify-content-between mb-2 small text-danger">
+                        <span>Discount:</span>
+                        <span class="fw-semibold">-{{ bill.discount_amount | currency }}</span>
+                    </div>
+                    {% endif %}
+                    <div class="d-flex justify-content-between mb-2 small text-muted">
+                        <span>Tax / VAT ({{ bill.tax_rate }}%):</span>
+                        <span class="fw-semibold text-dark">{{ bill.tax_amount | currency }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between pt-2 border-top fs-5 fw-bold text-dark">
+                        <span>Grand Total:</span>
+                        <span class="text-primary">{{ bill.total_amount | currency }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if bill.notes %}
+        <div class="alert alert-light border small mb-4">
+            <strong>Notes:</strong> {{ bill.notes }}
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="text-center pt-4 border-top">
+            <p class="fw-semibold text-dark mb-1">{{ settings.invoice_footer }}</p>
+            <p class="text-muted small mb-0">For questions regarding this invoice, contact {{ settings.salon_phone }} or {{ settings.salon_email }}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{
+  "name": "Luxe Aura Salon & Spa Management",
+  "short_name": "Luxe Salon",
+  "description": "Professional Salon & Spa POS, Booking, Staff Payroll, and Client Management System",
+  "start_url": "/dashboard",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d16",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/static/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/static/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

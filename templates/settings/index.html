@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block title %}Salon Settings & Configuration{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-gear-fill fs-4 text-primary"></i>
+                    <div>
+                        <h5 class="mb-0 fw-bold">Salon Settings & Business Profile</h5>
+                        <small class="text-muted">Configure salon contact information, billing currency, default tax rates, and invoice notes</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-shop me-1"></i> Business Identity</h6>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Salon Name <span class="text-danger">*</span></label>
+                            <input type="text" name="salon_name" class="form-control" value="{{ settings.salon_name or 'Luxe Aura Salon & Spa' }}" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Tagline / Slogan</label>
+                            <input type="text" name="salon_tagline" class="form-control" value="{{ settings.salon_tagline or 'Luxury Hair, Skin & Wellness' }}">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold small text-muted">Business Physical Address</label>
+                        <input type="text" name="salon_address" class="form-control" value="{{ settings.salon_address or '742 Evergreen Terrace, Springfield' }}">
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Telephone / WhatsApp</label>
+                            <input type="text" name="salon_phone" class="form-control" value="{{ settings.salon_phone or '+1 (555) 382-9900' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Contact Email</label>
+                            <input type="email" name="salon_email" class="form-control" value="{{ settings.salon_email or 'contact@luxeaura.com' }}">
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <h6 class="fw-bold text-primary mb-3"><i class="bi bi-receipt me-1"></i> Point of Sale & Billing Defaults</h6>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Default Currency Symbol</label>
+                            <input type="text" name="currency_symbol" class="form-control" value="{{ settings.currency_symbol or '$' }}" maxlength="5">
+                            <small class="text-muted">e.g. <code>$</code>, <code>€</code>, <code>£</code>, <code>₹</code>, <code>AED</code></small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Default Tax / VAT / GST Rate (%)</label>
+                            <div class="input-group">
+                                <input type="number" step="0.1" min="0" name="tax_rate" class="form-control" value="{{ settings.tax_rate or '8.5' }}">
+                                <span class="input-group-text">%</span>
+                            </div>
+                            <small class="text-muted">Automatically loaded on POS checkout screen</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted">Invoice Footer Note / Policy</label>
+                        <textarea name="invoice_footer" class="form-control" rows="2">{{ settings.invoice_footer or 'Thank you for choosing Luxe Aura!' }}</textarea>
+                    </div>
+
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-light border px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">
+                            <i class="bi bi-check-circle me-1"></i> Save Salon Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Danger Zone: Clear All Data -->
+        <div class="card shadow-sm border-danger mt-4">
+            <div class="card-header bg-danger-subtle text-danger py-3">
+                <h6 class="mb-0 fw-bold"><i class="bi bi-exclamation-triangle-fill me-2"></i> Danger Zone - Reset & Clear All Data</h6>
+            </div>
+            <div class="card-body p-4">
+                <p class="text-muted small mb-3">
+                    Wipes all transactional data including customer records, appointments, invoices, staff profiles, and service sales. The database schema and default admin account (<code>admin</code> / <code>admin123</code>) will remain intact.
+                </p>
+                <form action="{{ url_for('settings_clear_data') }}" method="POST" onsubmit="return confirm('⚠️ WARNING: Are you sure you want to permanently clear ALL customer, appointment, staff, and billing data? This action cannot be undone.');">
+                    <button type="submit" class="btn btn-danger fw-bold">
+                        <i class="bi bi-trash3-fill me-1"></i> Clear All Data Now
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

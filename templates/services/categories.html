@@ -1,0 +1,105 @@
+{% extends 'base.html' %}
+
+{% block title %}Service Categories{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h3 class="fw-bold mb-1">Service Categories</h3>
+            <p class="text-muted small mb-0">Organize salon offerings into intuitive treatment sections</p>
+        </div>
+        <a href="{{ url_for('services_list') }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Services
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Add Category Form -->
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-folder-plus text-primary me-2"></i> Add New Category</h6>
+                </div>
+                <div class="card-body p-3">
+                    <form action="{{ url_for('categories_manage') }}" method="POST">
+                        <input type="hidden" name="action" value="add">
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">Category Name <span class="text-danger">*</span></label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Hair Care & Styling" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">Bootstrap Icon Class</label>
+                            <input type="text" name="icon" class="form-control" placeholder="bi-scissors" value="bi-scissors">
+                            <small class="text-muted">e.g. <code>bi-scissors</code>, <code>bi-stars</code>, <code>bi-gem</code></small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold small text-muted">Description</label>
+                            <textarea name="description" class="form-control" rows="2" placeholder="Brief summary of this category..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold">
+                            <i class="bi bi-plus-lg me-1"></i> Create Category
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories List Table -->
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-white py-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-folder2-open text-primary me-2"></i> Existing Categories</h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th class="text-center">Services Count</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for cat in categories %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <i class="bi {{ cat.icon or 'bi-scissors' }} fs-5 text-primary"></i>
+                                            <span class="fw-bold text-dark">{{ cat.name }}</span>
+                                        </div>
+                                    </td>
+                                    <td><small class="text-muted">{{ cat.description or '-' }}</small></td>
+                                    <td class="text-center">
+                                        <span class="badge bg-light text-primary border">{{ cat.service_count }} services</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form action="{{ url_for('categories_manage') }}" method="POST" class="d-inline" onsubmit="return confirm('Deleting category may affect linked services. Continue?');">
+                                            <input type="hidden" name="action" value="delete">
+                                            <input type="hidden" name="category_id" value="{{ cat.id }}">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-1" title="Delete Category">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">No categories created yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

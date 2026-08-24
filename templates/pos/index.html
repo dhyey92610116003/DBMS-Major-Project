@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block title %}Point of Sale (POS) Counter{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h4 class="fw-bold mb-0"><i class="bi bi-calculator-fill text-warning me-2"></i> POS Checkout & Billing Counter</h4>
+            <p class="text-muted small mb-0">Select services, assign attending stylists, apply discounts, and generate instant receipts</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('bills_list') }}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-receipt me-1"></i> View Past Invoices
+            </a>
+            <button class="btn btn-sm btn-outline-danger" onclick="clearCart()">
+                <i class="bi bi-trash me-1"></i> Clear Cart
+            </button>
+        </div>
+    </div>
+
+    <!-- Main POS Grid: 2 Columns (Catalog on Left, Bill Summary on Right) -->
+    <div class="row g-3">
+        <!-- LEFT COLUMN: Service Catalog & Category Selector -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-body p-3">
+                    <!-- Search & Filter Controls -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-12">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                                <input type="text" id="serviceSearchInput" class="form-control border-start-0 ps-0" placeholder="Search service name or keyword...">
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="d-flex gap-1 overflow-x-auto pb-1" style="white-space: nowrap;">
+                                <button class="btn btn-sm btn-primary cat-filter-btn active" data-cat-id="all">
+                                    All Services
+                                </button>
+                                {% for cat in categories %}
+                                <button class="btn btn-sm btn-outline-secondary cat-filter-btn" data-cat-id="{{ cat.id }}">
+                                    <i class="bi {{ cat.icon or 'bi-scissors' }} me-1"></i> {{ cat.name }}
+                                </button>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Services Grid -->
+                    <div class="pos-services-grid">
+                        {% for srv in services %}
+                        <div class="service-card pos-service-item" 
+                             data-category="{{ srv.category_id }}" 
+                             data-name="{{ srv.name }}"
+                             onclick="addToCart({{ srv.id }}, '{{ srv.name }}', {{ srv.price }})">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-start mb-1">
+                                    <span class="badge bg-light text-primary border" style="font-size: 0.68rem;">{{ srv.category_name }}</span>
+                                    <span class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-clock"></i> {{ srv.duration_min }}m</span>
+                                </div>
+                                <div class="fw-bold text-dark text-truncate" title="{{ srv.name }}">{{ srv.name }}</div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <span class="fw-bold text-primary fs-6">{{ srv.price | currency }}</span>
+                                <span class="btn btn-sm btn-light border p-1 rounded-circle text-primary" style="width: 24px; height: 24px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="bi bi-plus-lg" style="font-size: 11px;"></i>
+                                </span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Customer, Cart & Invoice Summary -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white py-3">
+                    <div class="row g-2 align-items-center">
+                        <div class="col-8">
+                            <label class="form-label small fw-bold text-muted mb-1"><i class="bi bi-person-fill text-primary me-1"></i> Customer <span class="text-danger">*</span></label>
+                            <select id="customerSelect" class="form-select form-select-sm" required>
+                                <option value="">Select Customer...</option>
+                                {% for cust in customers %}
+                                <option value="{{ cust.id }}" {% if preselected_appointment and preselected_appointment.customer_id == cust.id %}selected{% endif %}>
+                                    {{ cust.name }} ({{ cust.phone }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-4 d-flex align-items-end">
+                            <button type="button" class="btn btn-outline-primary btn-sm w-100" data-bs-toggle="modal" data-bs-target="#quickCustomerModal" style="margin-top: 22px;">
+                                <i class="bi bi-person-plus-fill me-1"></i> New Client
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Default Attending Stylist (Optional default) -->
+                    <div class="mt-2">
+                        <label class="form-label small fw-bold text-muted mb-1"><i class="bi bi-person-badge text-primary me-1"></i> Primary Attending Stylist</label>
+                        <select id="primaryStaffSelect" class="form-select form-select-sm">
+                            <option value="">Select Primary Stylist...</option>
+                            {% for stf in staff %}
+                            <option value="{{ stf.id }}" {% if preselected_appointment and preselected_appointment.staff_id == stf.id %}selected{% endif %}>
+                                {{ stf.name }} ({{ stf.role_title }} - {{ stf.commission_rate }}% Comm)
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Cart Items Table -->
+                <div class="card-body p-0">
+                    <div class="cart-table-container">
+                        <table class="table table-sm table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Service</th>
+                                    <th>Stylist</th>
+                                    <th class="text-center">Qty</th>
+                                    <th class="text-end">Total</th>
+                                    <th style="width: 30px;"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="cartTableBody">
+                                <!-- Dynamic JS lines injected here -->
+                            </tbody>
+                        </table>
+                        <div id="emptyCartMessage" class="text-center py-5 text-muted">
+                            <i class="bi bi-cart3 fs-1 text-muted opacity-50 mb-2 d-block"></i>
+                            <div>Cart is empty. Click services on the left to add.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculations & Checkout Footer -->
+                <div class="card-footer bg-light p-3 border-top">
+                    <!-- Discount & Tax Configuration -->
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-0">Discount</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" id="discountValue" class="form-control form-control-sm" placeholder="0" min="0" value="0">
+                                <select id="discountType" class="form-select form-select-sm" style="max-width: 60px;">
+                                    <option value="percentage">%</option>
+                                    <option value="fixed">{{ settings.currency_symbol }}</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-0">Tax / VAT (%)</label>
+                            <div class="input-group input-group-sm">
+                                <input type="number" id="taxRate" class="form-control form-control-sm" value="{{ tax_rate }}" step="0.1" min="0">
+                                <span class="input-group-text">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Totals Breakdown -->
+                    <div class="bg-white p-2 rounded border mb-3">
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Subtotal:</span>
+                            <span id="cartSubtotal" class="fw-semibold text-dark">{{ 0.0 | currency }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Discount:</span>
+                            <span id="cartDiscount" class="text-danger fw-semibold">-{{ 0.0 | currency }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted mb-1">
+                            <span>Tax Amount:</span>
+                            <span id="cartTax" class="fw-semibold text-dark">{{ 0.0 | currency }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between fs-5 fw-bold text-dark pt-1 border-top">
+                            <span>Grand Total:</span>
+                            <span id="cartGrandTotal" class="text-primary">{{ 0.0 | currency }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Payment Mode & Checkout Trigger -->
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">Payment Method</label>
+                            <select id="paymentMethod" class="form-select form-select-sm">
+                                <option value="Cash">Cash</option>
+                                <option value="Card">Credit/Debit Card</option>
+                                <option value="UPI">UPI / QR Code</option>
+                                <option value="Online">Online Transfer</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-muted mb-1">Bill Note (Optional)</label>
+                            <input type="text" id="invoiceNotes" class="form-control form-control-sm" placeholder="e.g. VIP loyalty applied">
+                        </div>
+                    </div>
+
+                    {% if preselected_appointment %}
+                    <input type="hidden" id="appointmentId" value="{{ preselected_appointment.id }}">
+                    <div class="alert alert-info py-1 px-2 small mb-2">
+                        <i class="bi bi-info-circle me-1"></i> Billing for Appointment #{{ preselected_appointment.id }}
+                    </div>
+                    {% endif %}
+
+                    <button type="button" id="checkoutBtn" class="btn btn-primary w-100 py-2 fw-bold shadow">
+                        <i class="bi bi-check-circle me-1"></i> Complete & Print Invoice
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Quick Add Customer -->
+<div class="modal fade" id="quickCustomerModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="quickCustomerForm">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-person-plus text-primary me-2"></i> Quick Register Client</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-3">
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Customer Name <span class="text-danger">*</span></label>
+                        <input type="text" id="qc_name" class="form-control" placeholder="e.g. Rachel Green" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Phone Number <span class="text-danger">*</span></label>
+                        <input type="text" id="qc_phone" class="form-control" placeholder="e.g. +1 555-401-8899" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-bold text-muted">Email Address</label>
+                        <input type="email" id="qc_email" class="form-control" placeholder="e.g. rachel@example.com">
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Gender</label>
+                            <select id="qc_gender" class="form-select">
+                                <option value="Female">Female</option>
+                                <option value="Male">Male</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small fw-bold text-muted">Notes / Preferences</label>
+                            <input type="text" id="qc_notes" class="form-control" placeholder="Preferences...">
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-sm btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-sm btn-primary fw-bold">
+                        <i class="bi bi-check-lg me-1"></i> Register & Select
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Staff dataset for dynamic item dropdowns
+    window.ALL_STAFF = [
+        {% for s in staff %}
+        { id: {{ s.id }}, name: "{{ s.name }} ({{ s.commission_rate }}%)" },
+        {% endfor %}
+    ];
+
+    // Preselected services from appointment
+    window.INITIAL_POS_ITEMS = [
+        {% for ps in preselected_services %}
+        { id: {{ ps.id }}, name: "{{ ps.name }}", price: {{ ps.price }}, staffId: {{ preselected_appointment.staff_id if preselected_appointment else 'null' }} },
+        {% endfor %}
+    ];
+</script>
+<script src="{{ url_for('static', filename='js/pos.js') }}"></script>
+{% endblock %}

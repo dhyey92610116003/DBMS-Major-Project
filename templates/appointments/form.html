@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if appointment %}Reschedule / Edit Appointment{% else %}Book Salon Appointment{% endif %}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-calendar2-plus fs-4 text-primary"></i>
+                    <div>
+                        <h5 class="mb-0 fw-bold">{% if appointment %}Reschedule / Edit Appointment #{{ appointment.id }}{% else %}Book New Salon Appointment{% endif %}</h5>
+                        <small class="text-muted">Link customer, worker, and selected treatments with automatic duration calculation</small>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <!-- Customer & Stylist Selection Row -->
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Customer <span class="text-danger">*</span></label>
+                            <select name="customer_id" class="form-select" required>
+                                <option value="">Select Customer...</option>
+                                {% for cust in customers %}
+                                <option value="{{ cust.id }}" {% if appointment and appointment.customer_id == cust.id %}selected{% endif %}>
+                                    {{ cust.name }} ({{ cust.phone }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                            <small class="text-muted"><a href="{{ url_for('customer_add') }}" target="_blank">+ Register new customer</a></small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold small text-muted">Assigned Stylist / Worker <span class="text-danger">*</span></label>
+                            <select name="staff_id" class="form-select" required>
+                                <option value="">Select Worker...</option>
+                                {% for stf in staff %}
+                                <option value="{{ stf.id }}" {% if appointment and appointment.staff_id == stf.id %}selected{% endif %}>
+                                    {{ stf.name }} ({{ stf.role_title }} - {{ stf.status.replace('_', ' ') }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Date & Time Row -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted">Appointment Date <span class="text-danger">*</span></label>
+                            <input type="date" name="appointment_date" class="form-control" value="{{ appointment.appointment_date if appointment else today_date }}" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted">Start Time Slot <span class="text-danger">*</span></label>
+                            <input type="time" name="appointment_time" class="form-control" value="{{ appointment.appointment_time if appointment else '10:00' }}" required>
+                        </div>
+                        {% if appointment %}
+                        <div class="col-md-4">
+                            <label class="form-label fw-bold small text-muted">Booking Status</label>
+                            <select name="status" class="form-select">
+                                <option value="scheduled" {% if appointment.status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+                                <option value="in_progress" {% if appointment.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+                                <option value="completed" {% if appointment.status == 'completed' %}selected{% endif %}>Completed</option>
+                                <option value="cancelled" {% if appointment.status == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                                <option value="no_show" {% if appointment.status == 'no_show' %}selected{% endif %}>No Show</option>
+                            </select>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Multi-service Selection Grid -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted mb-2">Select Services / Treatments <span class="text-danger">*</span></label>
+                        
+                        <div class="border rounded p-3 bg-light" style="max-height: 280px; overflow-y: auto;">
+                            <div class="row g-2">
+                                {% for srv in services %}
+                                <div class="col-md-6">
+                                    <div class="form-check bg-white p-2 rounded border">
+                                        <input class="form-check-input service-checkbox ms-1" type="checkbox" name="service_ids" value="{{ srv.id }}" id="srv_{{ srv.id }}"
+                                               data-duration="{{ srv.duration_min }}"
+                                               data-price="{{ srv.price }}"
+                                               {% if current_service_ids and srv.id in current_service_ids %}checked{% endif %}>
+                                        <label class="form-check-label d-flex justify-content-between align-items-center w-100 ps-2" for="srv_{{ srv.id }}">
+                                            <div>
+                                                <div class="fw-semibold text-dark small">{{ srv.name }}</div>
+                                                <div class="text-muted" style="font-size: 0.72rem;"><i class="bi bi-clock"></i> {{ srv.duration_min }} mins</div>
+                                            </div>
+                                            <span class="badge bg-light text-primary border me-2">{{ srv.price | currency }}</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Live Duration & Price Summary Badge -->
+                        <div class="d-flex justify-content-between align-items-center bg-white p-3 rounded border mt-2">
+                            <div class="small text-muted">
+                                Services Selected: <strong id="selectedServicesCount" class="text-dark">0</strong>
+                            </div>
+                            <div class="small text-muted">
+                                Estimated Combined Duration: <strong id="estimatedDuration" class="text-primary">0 mins</strong>
+                            </div>
+                            <div class="small text-muted">
+                                Total Estimated: <strong id="estimatedTotal" class="text-success fs-6">{{ 0.0 | currency }}</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Booking Notes -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold small text-muted">Booking Notes / Client Requests</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="e.g. Client requested warm water wash and quiet environment...">{{ appointment.notes if appointment else '' }}</textarea>
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="d-flex justify-content-end gap-2 pt-3 border-top">
+                        <a href="{{ url_for('appointments_list') }}" class="btn btn-light border px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary px-4 fw-bold">
+                            <i class="bi bi-check-circle me-1"></i> Save Appointment
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/appointments.js') }}"></script>
+{% endblock %}
