@@ -22,6 +22,10 @@
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/icon-192.png') }}">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/icon-192.png') }}">
     
+    <!-- CSRF Defense Token -->
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    
+    
     {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -29,8 +33,12 @@
         <!-- Sidebar Navigation -->
         <nav id="sidebar">
             <div class="sidebar-brand">
-                <div class="brand-icon flex-shrink-0">
-                    <i class="bi bi-scissors"></i>
+                <div class="brand-icon flex-shrink-0 d-flex align-items-center justify-content-center overflow-hidden">
+                    {% if settings.salon_logo %}
+                        <img src="{{ url_for('static', filename='uploads/' + settings.salon_logo) }}" alt="Logo" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                    {% else %}
+                        <i class="bi bi-scissors"></i>
+                    {% endif %}
                 </div>
                 <div class="brand-info flex-grow-1 min-w-0">
                     <div class="fw-bold fs-6 text-white brand-name lh-sm mb-1 text-wrap">{{ settings.salon_name }}</div>
@@ -146,11 +154,6 @@
                 </div>
 
                 <div class="d-flex align-items-center gap-2">
-                    <!-- Mobile Phone / APK QR Trigger -->
-                    <button type="button" class="btn btn-outline-primary btn-sm px-2 shadow-xs d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#mobileAppModal" title="Use on Phone / Install Mobile App">
-                        <i class="bi bi-phone-fill text-primary"></i> <span class="d-none d-lg-inline">Phone App</span>
-                    </button>
-
                     <a href="{{ url_for('pos_checkout') }}" class="btn btn-warning btn-sm text-white fw-bold px-3 shadow-xs">
                         <i class="bi bi-cart-plus-fill me-1"></i> Quick POS Bill
                     </a>
@@ -212,62 +215,11 @@
 
             <!-- Footer -->
             <footer class="py-3 px-4 bg-white border-top text-center text-muted small mt-auto no-print">
-                <div class="d-flex justify-content-between align-items-center flex-wrap">
-                    <div>© {{ current_year }} <strong>{{ settings.salon_name }}</strong>. All rights reserved.</div>
-                    <div>Powered by Flask & SQLite (DB Browser Ready)</div>
-                </div>
+                <div>© {{ current_year }} <strong>{{ settings.salon_name }}</strong>. All rights reserved.</div>
             </footer>
         </div>
         <!-- Mobile Sidebar Backdrop Overlay -->
         <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
-    </div>
-
-    <!-- Modal: Mobile Phone Access & APK Install -->
-    <div class="modal fade" id="mobileAppModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow-lg" style="border-radius: var(--radius-xl);">
-                <div class="modal-header border-0 pb-0">
-                    <div class="d-flex align-items-center gap-2">
-                        <div class="p-2 bg-primary-subtle text-primary rounded-3">
-                            <i class="bi bi-phone fs-4"></i>
-                        </div>
-                        <div>
-                            <h5 class="modal-title fw-bold">Use On Mobile Phone (APK / App)</h5>
-                            <small class="text-muted">Install and use directly on any Android or iPhone</small>
-                        </div>
-                    </div>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body p-4 text-center">
-                    <!-- Dynamic QR Code -->
-                    <div class="bg-light p-3 rounded-4 d-inline-block border mb-3 shadow-xs">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=190x190&data=http://{{ local_ip }}:5000" alt="Scan to open on phone" class="img-fluid rounded-2" style="width: 190px; height: 190px;">
-                    </div>
-                    
-                    <div class="mb-3">
-                        <label class="small fw-bold text-muted d-block">📱 Direct Phone Wi-Fi Link:</label>
-                        <div class="input-group input-group-sm max-w-350 mx-auto" style="max-width: 320px;">
-                            <input type="text" class="form-control text-center fw-bold text-primary" value="http://{{ local_ip }}:5000" id="phoneUrlInput" readonly>
-                            <button class="btn btn-primary" onclick="navigator.clipboard.writeText('http://{{ local_ip }}:5000'); showToast('Copied phone URL to clipboard!', 'success');">
-                                <i class="bi bi-clipboard"></i>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="bg-light p-3 rounded-3 text-start border small">
-                        <div class="fw-bold text-dark mb-2"><i class="bi bi-phone-vibrate text-primary me-1"></i> How to Install App on Phone:</div>
-                        <ol class="mb-0 ps-3 text-muted">
-                            <li class="mb-1">Connect your phone to the <strong>same Wi-Fi network</strong> as this PC.</li>
-                            <li class="mb-1">Scan the QR code above (or type the URL into Chrome / Safari).</li>
-                            <li class="mb-0">Tap the browser menu <strong>(⋮)</strong> and tap <strong>"Install App"</strong> or <strong>"Add to Home screen"</strong>.</li>
-                        </ol>
-                    </div>
-                </div>
-                <div class="modal-footer border-0 pt-0 justify-content-center">
-                    <button type="button" class="btn btn-light border px-4" data-bs-dismiss="modal">Close</button>
-                </div>
-            </div>
-        </div>
     </div>
 
     <!-- Global Toast Container -->

@@ -1,6 +1,10 @@
 // Luxe Aura - Main JavaScript Utilities
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Reset any legacy theme storage
+    localStorage.removeItem('salon_color_theme');
+    localStorage.removeItem('salon_theme');
+
     // 1. Universal Sidebar Toggle (Desktop Collapse & Mobile Offcanvas)
     const sidebarToggle = document.getElementById('sidebarToggle');
     const sidebar = document.getElementById('sidebar');
@@ -74,6 +78,60 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
+
+    // 5. Automatic CSRF Token Injection for all forms and AJAX requests
+    const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrfToken = csrfMeta ? csrfMeta.getAttribute('content') : null;
+    if (csrfToken) {
+        // Auto-inject hidden input into all current POST forms
+        document.querySelectorAll('form').forEach(form => {
+            if (form.method && form.method.toUpperCase() === 'POST') {
+                if (!form.querySelector('input[name="csrf_token"]')) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'csrf_token';
+                    input.value = csrfToken;
+                    form.appendChild(input);
+                }
+            }
+        });
+
+        // Intercept dynamically generated form submits
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            if (form && form.method && form.method.toUpperCase() === 'POST') {
+                if (!form.querySelector('input[name="csrf_token"]')) {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'csrf_token';
+                    input.value = csrfToken;
+                    form.appendChild(input);
+                }
+            }
+        }, true);
+
+        // Global fetch interceptor to attach X-CSRF-Token header
+        const nativeFetch = window.fetch;
+        window.fetch = function(url, options = {}) {
+            options = options || {};
+            const method = (options.method || 'GET').toUpperCase();
+            if (['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
+                if (!options.headers) {
+                    options.headers = {};
+                }
+                if (options.headers instanceof Headers) {
+                    if (!options.headers.has('X-CSRF-Token')) {
+                        options.headers.set('X-CSRF-Token', csrfToken);
+                    }
+                } else if (typeof options.headers === 'object') {
+                    if (!options.headers['X-CSRF-Token']) {
+                        options.headers['X-CSRF-Token'] = csrfToken;
+                    }
+                }
+            }
+            return nativeFetch.call(this, url, options);
+        };
+    }
 });
 
 // Toast notification helper

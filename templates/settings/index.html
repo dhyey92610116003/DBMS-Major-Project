@@ -16,8 +16,50 @@
                 </div>
             </div>
             <div class="card-body p-4">
-                <form method="POST">
+                <form method="POST" enctype="multipart/form-data">
                     <h6 class="fw-bold text-primary mb-3"><i class="bi bi-shop me-1"></i> Business Identity</h6>
+
+                    <!-- Salon Logo Upload Section -->
+                    <div class="card bg-light border-0 p-3 mb-4 rounded-3">
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <!-- Logo Preview Container -->
+                            <div id="logoPreviewWrapper" class="position-relative d-flex align-items-center justify-content-center bg-white border rounded-3 shadow-xs overflow-hidden" style="width: 80px; height: 80px; min-width: 80px;">
+                                {% if settings.salon_logo %}
+                                    <img id="logoImagePreview" src="{{ url_for('static', filename='uploads/' + settings.salon_logo) }}" alt="Salon Logo" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                    <div id="defaultLogoIcon" class="d-none">
+                                        <div class="brand-icon" style="width: 50px; height: 50px; font-size: 1.6rem;"><i class="bi bi-scissors"></i></div>
+                                    </div>
+                                {% else %}
+                                    <img id="logoImagePreview" src="" alt="Salon Logo" class="d-none" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                                    <div id="defaultLogoIcon">
+                                        <div class="brand-icon" style="width: 50px; height: 50px; font-size: 1.6rem;"><i class="bi bi-scissors"></i></div>
+                                    </div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Buttons & Instructions -->
+                            <div class="flex-grow-1">
+                                <label class="form-label fw-bold small text-dark mb-1">Salon Brand Logo</label>
+                                <p class="text-muted small mb-2">Upload your custom logo image. It will appear on your sidebar, customer invoices, and salary receipts.</p>
+                                
+                                <div class="d-flex gap-2 flex-wrap align-items-center">
+                                    <input type="file" name="salon_logo" id="salonLogoInput" accept="image/png, image/jpeg, image/jpg, image/svg+xml, image/webp" class="d-none" onchange="previewSelectedLogo(this)">
+                                    <input type="hidden" name="remove_logo" id="removeLogoInput" value="0">
+                                    
+                                    <button type="button" class="btn btn-sm btn-primary fw-bold shadow-xs px-3" onclick="document.getElementById('salonLogoInput').click()">
+                                        <i class="bi bi-upload me-1"></i> Change Logo
+                                    </button>
+                                    
+                                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnResetLogo" onclick="resetToDefaultLogo()" {% if not settings.salon_logo %}style="display: none;"{% endif %}>
+                                        <i class="bi bi-arrow-counterclockwise me-1"></i> Remove Logo
+                                    </button>
+                                </div>
+                                <div id="logoSelectedNotice" class="small text-success fw-semibold mt-1 d-none">
+                                    <i class="bi bi-check-circle me-1"></i> New logo selected! Click "Save Salon Settings" below to apply.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -73,7 +115,7 @@
 
                     <div class="d-flex justify-content-end gap-2 pt-3 border-top">
                         <a href="{{ url_for('dashboard') }}" class="btn btn-light border px-4">Cancel</a>
-                        <button type="submit" class="btn btn-primary px-4 fw-bold">
+                        <button type="submit" class="btn btn-primary px-4 fw-bold shadow-xs">
                             <i class="bi bi-check-circle me-1"></i> Save Salon Settings
                         </button>
                     </div>
@@ -99,4 +141,48 @@
         </div>
     </div>
 </div>
+
+{% block extra_js %}
+<script>
+    function previewSelectedLogo(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = document.getElementById('logoImagePreview');
+                const defaultIcon = document.getElementById('defaultLogoIcon');
+                const resetBtn = document.getElementById('btnResetLogo');
+                const notice = document.getElementById('logoSelectedNotice');
+                const removeInput = document.getElementById('removeLogoInput');
+
+                img.src = e.target.result;
+                img.classList.remove('d-none');
+                defaultIcon.classList.add('d-none');
+                resetBtn.style.display = 'inline-block';
+                notice.classList.remove('d-none');
+                removeInput.value = '0';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function resetToDefaultLogo() {
+        const input = document.getElementById('salonLogoInput');
+        const img = document.getElementById('logoImagePreview');
+        const defaultIcon = document.getElementById('defaultLogoIcon');
+        const resetBtn = document.getElementById('btnResetLogo');
+        const notice = document.getElementById('logoSelectedNotice');
+        const removeInput = document.getElementById('removeLogoInput');
+
+        input.value = '';
+        img.src = '';
+        img.classList.add('d-none');
+        defaultIcon.classList.remove('d-none');
+        resetBtn.style.display = 'none';
+        removeInput.value = '1';
+        notice.innerHTML = '<i class="bi bi-info-circle me-1"></i> Logo will be removed upon saving settings.';
+        notice.classList.remove('d-none');
+        notice.className = 'small text-danger fw-semibold mt-1';
+    }
+</script>
+{% endblock %}
 {% endblock %}

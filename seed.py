@@ -69,24 +69,29 @@ def seed_database(db_path=None, reset=True):
 
     # 4. Seed Services
     services_data = [
-        # Hair
-        (category_ids['Hair Care & Styling'], 'Classic Haircut & Blowdry', 'Consultation, wash, precision haircut, and blowout.', 45.0, 45),
-        (category_ids['Hair Care & Styling'], 'Balayage & Color Gloss', 'Custom hand-painted highlights, toner, and moisture mask.', 160.0, 120),
-        (category_ids['Hair Care & Styling'], 'Keratin Smoothing Therapy', 'Frizz-free silk infusion lasting up to 4 months.', 220.0, 150),
-        (category_ids['Hair Care & Styling'], 'Gentlemen Beard Sculpt & Fade', 'Hot towel beard shaping, razor finish, and hair fade.', 35.0, 30),
-        # Skin Care
-        (category_ids['Skin Care & Facials'], 'Deep Cleansing HydraFacial', 'Vortex suction pore cleansing, exfoliation, and serum infusion.', 95.0, 60),
-        (category_ids['Skin Care & Facials'], '24K Gold Luxury Anti-Aging Facial', 'Collagen boost, ultrasonic lift, and pure gold foil mask.', 145.0, 75),
-        (category_ids['Skin Care & Facials'], 'Brightening Vitamin C Peel', 'Dull skin rejuvenation and gentle fruit enzyme exfoliation.', 80.0, 45),
-        # Massage
-        (category_ids['Massage & Spa'], 'Swedish Aromatherapy Massage', 'Gentle flowing strokes with calming lavender and eucalyptus oils.', 110.0, 60),
-        (category_ids['Massage & Spa'], 'Deep Tissue Hot Stone Massage', 'Heated volcanic stones to relieve deep muscular tension.', 150.0, 90),
-        # Nails
-        (category_ids['Nails & Manicure'], 'Deluxe Gel Manicure & Pedicure', 'Cuticle care, foot soak, scrub, massage, and long-lasting gel polish.', 75.0, 60),
-        (category_ids['Nails & Manicure'], 'Acrylic Extensions with Nail Art', 'Full set sculpted acrylics with customized premium nail art.', 95.0, 75),
-        # Bridal
-        (category_ids['Bridal & Make-up'], 'Signature Bridal Glam Package', 'Airbrush makeup, bridal updo, lash extensions, and touch-up kit.', 280.0, 180),
-        (category_ids['Bridal & Make-up'], 'Evening Event Makeover', 'HD camera-ready makeup and Hollywood waves hair styling.', 120.0, 75)
+        # Hair Care (cat 1)
+        (category_ids['Hair Care & Styling'], 'Classic Haircut & Blowdry', 'Precision haircut tailored to face shape with wash and styling', 450.0, 45),
+        (category_ids['Hair Care & Styling'], 'Beard Sculpting & Royal Shave', 'Beard trimming, shaping and hot towel razor shave', 300.0, 30),
+        (category_ids['Hair Care & Styling'], 'Keratin Smoothening Treatment', 'Frizz-free protein hair therapy lasting up to 4 months', 3500.0, 120),
+        (category_ids['Hair Care & Styling'], 'Balayage / Ombre Hair Colour', 'Hand-painted sun-kissed hair highlights with gloss toner', 4200.0, 150),
+        (category_ids['Hair Care & Styling'], 'Moroccan Oil Deep Spa', 'Intense moisture hydration therapy for dry damaged hair', 1200.0, 60),
+        # Skin Care (cat 2)
+        (category_ids['Skin Care & Facials'], 'Hydra Glow Facial', 'Deep pore vacuum suction, exfoliation, and antioxidant serum infusion', 2200.0, 60),
+        (category_ids['Skin Care & Facials'], 'Gold Radiance Facial', '24k gold leaf skin tightening, brightening and massage treatment', 1800.0, 60),
+        (category_ids['Skin Care & Facials'], 'O3+ D-Tan Brightening Clean-up', 'Instant sun-tan removal, blackhead clearing, and soothing mask', 850.0, 35),
+        (category_ids['Skin Care & Facials'], 'Acne Clear Treatment', 'Antibacterial tea tree high frequency therapy for acne-prone skin', 1500.0, 50),
+        # Massage (cat 3)
+        (category_ids['Massage & Spa'], 'Aroma Swedish Body Massage', 'Full body relaxing therapeutic oil massage with lavender aromas', 2500.0, 60),
+        (category_ids['Massage & Spa'], 'Deep Tissue Muscle Relief', 'Deep pressure trigger point massage to relieve chronic stiffness', 2800.0, 75),
+        (category_ids['Massage & Spa'], 'Head, Neck & Shoulder Therapy', 'Quick stress reliever targeting upper body tension knots', 750.0, 30),
+        # Nails (cat 4)
+        (category_ids['Nails & Manicure'], 'Deluxe Spa Pedicure', 'Herbal foot soak, exfoliating sugar scrub, callous buffing & mask', 800.0, 45),
+        (category_ids['Nails & Manicure'], 'Classic Manicure', 'Hand soak, cuticle trimming, nail shaping, hand massage & buff', 600.0, 35),
+        (category_ids['Nails & Manicure'], 'Gel Nail Extensions & Art', 'Full set UV-cured gel extensions with custom nail art styling', 1800.0, 75),
+        # Bridal (cat 5)
+        (category_ids['Bridal & Make-up'], 'HD Bridal Makeup & Hair Styling', 'Long-lasting high definition bridal makeup, lashes & floral hair styling', 8500.0, 180),
+        (category_ids['Bridal & Make-up'], 'Party Glam Makeup', 'Evening party makeup with winged eyeliner, contouring & blowdry', 3000.0, 90),
+        (category_ids['Bridal & Make-up'], 'Designer Saree Draping', 'Pleated professional saree/lehenga draping with pin support', 600.0, 30)
     ]
     service_ids = []
     for cat_id, name, desc, price, dur in services_data:
@@ -97,14 +102,13 @@ def seed_database(db_path=None, reset=True):
         cur.execute("SELECT id FROM services WHERE name = ?", (name,))
         service_ids.append(cur.fetchone()[0])
 
-    # 5. Seed Staff
+    # 5. Seed Staff (5 Members)
     staff_data = [
-        ('Emma Watson', 'emma.w@luxeaura.com', '+1 555-201-1100', 'Senior Hair Stylist', 'Balayage & Color Artistry', 3200.0, 15.0, 'available', '09:00 AM - 06:00 PM', '2023-03-15'),
-        ('Marcus Thorne', 'marcus.t@luxeaura.com', '+1 555-201-1101', 'Master Barber & Stylist', 'Precision Fades & Beard Sculpting', 2800.0, 12.0, 'available', '10:00 AM - 07:00 PM', '2023-06-01'),
-        ('Sophia Rodriguez', 'sophia.r@luxeaura.com', '+1 555-201-1102', 'Lead Esthetician', 'HydraFacials & Clinical Peels', 3000.0, 14.0, 'busy', '09:00 AM - 05:00 PM', '2023-01-10'),
-        ('Chloe Bennett', 'chloe.b@luxeaura.com', '+1 555-201-1103', 'Licensed Massage Therapist', 'Deep Tissue & Hot Stone Therapy', 2900.0, 15.0, 'available', '11:00 AM - 08:00 PM', '2023-08-20'),
-        ('Liam Chen', 'liam.c@luxeaura.com', '+1 555-201-1104', 'Nail Art Specialist', 'Gel Sculpting & Acrylic Art', 2600.0, 10.0, 'available', '09:30 AM - 06:30 PM', '2024-02-01'),
-        ('Aria Montgomery', 'aria.m@luxeaura.com', '+1 555-201-1105', 'Bridal & Makeup Artist', 'Airbrush Makeup & Haute Coiffure', 3400.0, 15.0, 'available', '08:30 AM - 05:30 PM', '2022-11-12')
+        ('Rohan Sharma', 'rohan.sharma@luxeaura.in', '+91 98234 56781', 'Senior Hair Stylist', 'Haircut, Beard Styling & Keratin', 25000.0, 12.0, 'available', '09:00 AM - 07:00 PM', '2024-01-15'),
+        ('Priya Patel', 'priya.patel@luxeaura.in', '+91 98765 12340', 'Skin & Aesthetic Specialist', 'Hydra Facial, Skin Whitening & Peels', 22000.0, 10.0, 'available', '10:00 AM - 07:00 PM', '2024-02-01'),
+        ('Ananya Iyer', 'ananya.iyer@luxeaura.in', '+91 97123 45678', 'Bridal Makeup Artist', 'HD Bridal Makeup & Saree Draping', 28000.0, 15.0, 'available', '10:00 AM - 08:00 PM', '2024-01-10'),
+        ('Kavita Mehta', 'kavita.mehta@luxeaura.in', '+91 99887 76655', 'Nail & Foot Spa Technician', 'Gel Nail Art, Acrylics & Pedicure', 20000.0, 10.0, 'available', '11:00 AM - 08:00 PM', '2024-03-01'),
+        ('Vikram Malhotra', 'vikram.malhotra@luxeaura.in', '+91 98112 23344', 'Senior Hair Colour Specialist', 'Balayage, Highlights & Hair Botox', 26000.0, 12.0, 'available', '09:30 AM - 06:30 PM', '2024-02-15')
     ]
     staff_ids = []
     for name, email, phone, role, spec, salary, comm, status, hours, joined in staff_data:
@@ -117,14 +121,12 @@ def seed_database(db_path=None, reset=True):
 
     # 6. Seed Customers (CRM)
     customers_data = [
-        ('Olivia Davis', '+1 555-301-4401', 'olivia.davis@email.com', 'Female', '1992-05-14', 'Prefers ammonia-free hair color. Sensitive skin.'),
-        ('James Wilson', '+1 555-301-4402', 'james.wilson@email.com', 'Male', '1988-11-23', 'Regular fade every 3 weeks with Marcus. Likes espresso.'),
-        ('Isabella Martinez', '+1 555-301-4403', 'isabella.m@email.com', 'Female', '1995-09-30', 'Getting married next month. Loved the signature facial.'),
-        ('Ethan Brown', '+1 555-301-4404', 'ethan.b@email.com', 'Male', '1990-03-18', 'Enjoys deep tissue massages for back relief.'),
-        ('Ava Taylor', '+1 555-301-4405', 'ava.taylor@email.com', 'Female', '1997-07-04', 'Allergic to eucalyptus oil. Loves gel nail art.'),
-        ('Charlotte White', '+1 555-301-4406', 'charlotte.w@email.com', 'Female', '1985-12-08', 'Prefers quiet sessions without loud music.'),
-        ('Benjamin Scott', '+1 555-301-4407', 'ben.scott@email.com', 'Male', '1993-04-25', 'Walk-in customer converted to monthly regular.'),
-        ('Mia Jenkins', '+1 555-301-4408', 'mia.j@email.com', 'Female', '1999-10-12', 'Frequent student discount user. Loves bright colors.')
+        ('Rahul Verma', '+91 98765 43211', 'rahul.verma@example.com', 'Male', '1992-05-14', 'Prefers classic fade and beard trim by Rohan Sharma.'),
+        ('Sneha Gupta', '+91 98223 34455', 'sneha.gupta@example.com', 'Female', '1995-11-20', 'Sensitive skin, allergic to chemical bleach. Prefers Hydra Facial.'),
+        ('Amit Patel', '+91 97112 23344', 'amit.patel@example.com', 'Male', '1988-03-10', 'Regular weekend visitor for Swedish massage & hair spa.'),
+        ('Pooja Shah', '+91 99001 12233', 'pooja.shah@example.com', 'Female', '1996-08-25', 'Bridal package consultation for upcoming wedding season.'),
+        ('Deepak Joshi', '+91 98334 45566', 'deepak.joshi@example.com', 'Male', '1990-12-05', 'Corporate regular for monthly haircut and clean-up.'),
+        ('Meera Nair', '+91 97445 56677', 'meera.nair@example.com', 'Female', '1994-07-18', 'Prefers Kavita for gel nail art & pedicure.')
     ]
     customer_ids = []
     for name, phone, email, gender, dob, notes in customers_data:
@@ -145,16 +147,16 @@ def seed_database(db_path=None, reset=True):
         (customer_ids[1], staff_ids[1], today - datetime.timedelta(days=5), '11:00', '11:30', 'completed', 'Fade and beard shaping', [service_ids[3]]),
         (customer_ids[2], staff_ids[2], today - datetime.timedelta(days=4), '14:00', '15:00', 'completed', 'Pre-wedding HydraFacial glow', [service_ids[4]]),
         (customer_ids[3], staff_ids[3], today - datetime.timedelta(days=3), '16:00', '17:30', 'completed', 'Deep tissue hot stone therapy', [service_ids[8]]),
-        (customer_ids[4], staff_ids[4], today - datetime.timedelta(days=2), '13:00', '14:15', 'completed', 'Gel manicure with custom daisy nail art', [service_ids[9], service_ids[10]]),
+        (customer_ids[4], staff_ids[3], today - datetime.timedelta(days=2), '13:00', '14:15', 'completed', 'Gel manicure with custom daisy nail art', [service_ids[9], service_ids[10]]),
         (customer_ids[5], staff_ids[0], today - datetime.timedelta(days=1), '10:30', '11:15', 'completed', 'Haircut and blowdry', [service_ids[0]]),
         # Today
         (customer_ids[0], staff_ids[2], today, '10:00', '11:15', 'completed', '24K Gold Facial', [service_ids[5]]),
-        (customer_ids[2], staff_ids[5], today, '12:00', '15:00', 'in_progress', 'Bridal makeup trial session', [service_ids[11]]),
-        (customer_ids[6], staff_ids[1], today, '15:30', '16:00', 'scheduled', 'Beard trim and quick cut', [service_ids[3]]),
-        (customer_ids[7], staff_ids[4], today, '17:00', '18:00', 'scheduled', 'Gel manicure & pedicure', [service_ids[9]]),
+        (customer_ids[2], staff_ids[4], today, '12:00', '15:00', 'in_progress', 'Bridal makeup trial session', [service_ids[11]]),
+        (customer_ids[3], staff_ids[1], today, '15:30', '16:00', 'scheduled', 'Beard trim and quick cut', [service_ids[1]]),
+        (customer_ids[5], staff_ids[3], today, '17:00', '18:00', 'scheduled', 'Gel manicure & pedicure', [service_ids[9]]),
         # Tomorrow
-        (customer_ids[1], staff_ids[1], today + datetime.timedelta(days=1), '10:00', '10:30', 'scheduled', 'Routine cut', [service_ids[3]]),
-        (customer_ids[3], staff_ids[3], today + datetime.timedelta(days=1), '14:00', '15:00', 'scheduled', 'Swedish massage', [service_ids[7]]),
+        (customer_ids[1], staff_ids[1], today + datetime.timedelta(days=1), '10:00', '10:30', 'scheduled', 'Routine cut', [service_ids[0]]),
+        (customer_ids[3], staff_ids[2], today + datetime.timedelta(days=1), '14:00', '15:00', 'scheduled', 'Swedish massage', [service_ids[7]]),
         (customer_ids[4], staff_ids[0], today + datetime.timedelta(days=2), '11:00', '13:30', 'scheduled', 'Keratin treatment', [service_ids[2]])
     ]
 

@@ -3,6 +3,10 @@ import datetime
 import functools
 import urllib.parse
 import re
+import secrets
+import hmac
+import time
+import io
 from flask import (
     Flask, render_template, request, redirect, url_for, 
     flash, session, jsonify, g, abort
@@ -20,6 +24,59 @@ app.config.from_object(Config)
 # Register database teardown
 app.teardown_appcontext(close_db)
 
+# -------------------------------------------------------------
+# Security Middleware: CSRF, Security Headers & Brute-Force Defense
+# -------------------------------------------------------------
+def generate_csrf_token():
+    """Generates or retrieves cryptographically secure session CSRF token."""
+    if '_csrf_token' not in session:
+        session['_csrf_token'] = secrets.token_hex(32)
+    return session['_csrf_token']
+
+@app.before_request
+def csrf_protect():
+    """Validates CSRF tokens on all mutating HTTP methods (POST, PUT, DELETE, PATCH)."""
+    if request.method in ('POST', 'PUT', 'DELETE', 'PATCH'):
+        # Allow automated test cases to opt out via TESTING / CSRF_ENABLED config
+        if app.config.get('TESTING') or not app.config.get('CSRF_ENABLED', True):
+            return
+
+        # Exempt unauthenticated login endpoint from CSRF checks
+        if request.endpoint == 'login':
+            return
+
+        token = request.form.get('csrf_token') or request.headers.get('X-CSRF-Token') or request.headers.get('X-CSRFToken')
+        session_token = session.get('_csrf_token')
+        if not session_token or not token or not hmac.compare_digest(session_token, token):
+            abort(400, description="Security Error: CSRF token missing or invalid. Please refresh the page.")
+
+@app.after_request
+def add_security_headers(response):
+    """Applies OWASP-recommended HTTP security headers to prevent Clickjacking, MIME sniffing, and XSS."""
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'SAMEORIGIN'
+    response.headers['X-XSS-Protection'] = '1; mode=block'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    return response
+
+# In-memory sliding window rate limiter for login brute-force prevention
+FAILED_LOGINS = {}
+
+def is_ip_rate_limited(ip):
+    now = time.time()
+    attempts = [t for t in FAILED_LOGINS.get(ip, []) if now - t < 600] # 10-minute window
+    FAILED_LOGINS[ip] = attempts
+    return len(attempts) >= 5
+
+def record_failed_login(ip):
+    now = time.time()
+    if ip not in FAILED_LOGINS:
+        FAILED_LOGINS[ip] = []
+    FAILED_LOGINS[ip].append(now)
+
+def clear_failed_logins(ip):
+    FAILED_LOGINS.pop(ip, None)
+
 def get_local_ip():
     """Returns local LAN IP for mobile phone connectivity."""
     try:
@@ -36,7 +93,7 @@ def get_local_ip():
 # -------------------------------------------------------------
 @app.context_processor
 def inject_global_settings():
-    """Injects salon settings, current user, and local IP into all templates."""
+    """Injects salon settings, current user, CSRF token, and local IP into all templates."""
     settings = {
         'salon_name': get_setting('salon_name', 'Luxe Aura Salon & Spa'),
         'salon_tagline': get_setting('salon_tagline', 'Luxury Hair, Skin & Wellness'),
@@ -45,7 +102,8 @@ def inject_global_settings():
         'salon_email': get_setting('salon_email', 'contact@luxeaura.in'),
         'currency_symbol': get_setting('currency_symbol', '₹'),
         'tax_rate': float(get_setting('tax_rate', '18.0') or 18.0),
-        'invoice_footer': get_setting('invoice_footer', 'Thank you for choosing Luxe Aura!')
+        'invoice_footer': get_setting('invoice_footer', 'Thank you for choosing Luxe Aura!'),
+        'salon_logo': get_setting('salon_logo', '')
     }
     
     current_user = None
@@ -55,6 +113,7 @@ def inject_global_settings():
     return {
         'settings': settings,
         'current_user': current_user,
+        'csrf_token': generate_csrf_token,
         'local_ip': get_local_ip(),
         'current_year': datetime.date.today().year,
         'today_date': datetime.date.today().strftime('%B %d, %Y')
@@ -121,6 +180,13 @@ def login():
         return redirect(url_for('dashboard'))
     
     if request.method == 'POST':
+        client_ip = request.headers.get('X-Forwarded-For', request.remote_addr or '127.0.0.1').split(',')[0].strip()
+        
+        # Check brute force rate limit
+        if is_ip_rate_limited(client_ip):
+            flash('Too many failed login attempts. For security, please wait 10 minutes before trying again.', 'danger')
+            return render_template('auth/login.html'), 429
+
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '')
         
@@ -131,6 +197,9 @@ def login():
                 flash('Your account has been deactivated. Please contact the administrator.', 'danger')
                 return render_template('auth/login.html')
             
+            # Successful authentication: reset failed attempts
+            clear_failed_logins(client_ip)
+
             session.clear()
             session['user_id'] = user['id']
             session['username'] = user['username']
@@ -139,10 +208,13 @@ def login():
             flash(f"Welcome back, {user['full_name']}!", 'success')
             
             next_page = request.args.get('next')
-            if next_page and not next_page.startswith('/'):
-                next_page = None
+            # Security: Prevent open redirect, protocol-relative (//), or backslash evasions (/\)
+            if next_page:
+                if not next_page.startswith('/') or next_page.startswith('//') or next_page.startswith('/\\') or '\\' in next_page:
+                    next_page = None
             return redirect(next_page or url_for('dashboard'))
         else:
+            record_failed_login(client_ip)
             flash('Invalid username or password. Please try again.', 'danger')
             
     return render_template('auth/login.html')
@@ -554,6 +626,7 @@ def salary_record():
 
 @app.route('/staff/salary/print/<int:staff_id>')
 @login_required
+@admin_required
 def salary_print_direct(staff_id):
     """Direct instant print helper for any staff member in the given month/year."""
     pay_month = int(request.args.get('month', datetime.date.today().month))
@@ -612,6 +685,7 @@ def salary_print_direct(staff_id):
 
 @app.route('/staff/salary/payslip/<int:id>')
 @login_required
+@admin_required
 def payslip_view(id):
     payment = query_db("""
         SELECT sp.*, s.name as staff_name, s.role_title, s.phone, s.email, s.commission_rate, s.joined_date
@@ -827,8 +901,21 @@ def pos_process_checkout():
     customer_id = data.get('customer_id')
     items = data.get('items', []) # [{'service_id': 1, 'staff_id': 2, 'price': 45.0, 'qty': 1}]
     discount_type = data.get('discount_type', 'percentage')
-    discount_val = float(data.get('discount_val', 0.0) or 0.0)
-    tax_rate = float(data.get('tax_rate', 8.5) or 0.0)
+    
+    # Input validation & boundary hardening
+    try:
+        discount_val = max(0.0, float(data.get('discount_val', 0.0) or 0.0))
+    except (ValueError, TypeError):
+        discount_val = 0.0
+
+    if discount_type == 'percentage':
+        discount_val = min(100.0, discount_val)
+
+    try:
+        tax_rate = max(0.0, min(100.0, float(data.get('tax_rate', 8.5) or 0.0)))
+    except (ValueError, TypeError):
+        tax_rate = 0.0
+
     payment_method = data.get('payment_method', 'Cash')
     notes = data.get('notes', '')
     appointment_id = data.get('appointment_id')
@@ -845,13 +932,22 @@ def pos_process_checkout():
     for itm in items:
         s_id = itm.get('service_id')
         stf_id = itm.get('staff_id') or primary_staff_id
-        qty = int(itm.get('qty', 1))
+        
+        # Enforce positive bounded quantity (1 to 100)
+        try:
+            qty = max(1, min(100, int(itm.get('qty', 1))))
+        except (ValueError, TypeError):
+            qty = 1
         
         service = query_db("SELECT name, price FROM services WHERE id = ?", (s_id,), one=True)
         if not service:
             continue
             
-        unit_price = float(itm.get('price', service['price']))
+        try:
+            unit_price = max(0.0, float(itm.get('price', service['price'])))
+        except (ValueError, TypeError):
+            unit_price = float(service['price'])
+
         total_p = round(unit_price * qty, 2)
         subtotal += total_p
         
@@ -877,6 +973,7 @@ def pos_process_checkout():
         discount_amount = round(subtotal * (discount_val / 100.0), 2)
     else:
         discount_amount = round(min(discount_val, subtotal), 2)
+    discount_amount = max(0.0, min(discount_amount, subtotal))
 
     taxable_amount = max(0.0, subtotal - discount_amount)
     tax_amount = round(taxable_amount * (tax_rate / 100.0), 2)
@@ -1570,6 +1667,42 @@ def settings_page():
         set_setting('currency_symbol', request.form.get('currency_symbol', '$').strip())
         set_setting('tax_rate', str(float(request.form.get('tax_rate', 8.5) or 0.0)))
         set_setting('invoice_footer', request.form.get('invoice_footer', '').strip())
+
+        # Handle Logo upload or removal
+        if request.form.get('remove_logo') == '1':
+            current_logo = get_setting('salon_logo', '')
+            if current_logo:
+                try:
+                    old_path = os.path.join(app.root_path, 'static', 'uploads', current_logo)
+                    if os.path.exists(old_path):
+                        os.remove(old_path)
+                except Exception:
+                    pass
+            set_setting('salon_logo', '')
+        elif 'salon_logo' in request.files:
+            logo_file = request.files['salon_logo']
+            if logo_file and logo_file.filename:
+                ext = os.path.splitext(logo_file.filename)[1].lower()
+                # Security: Disallow SVG to prevent Stored XSS via XML script injection
+                ALLOWED_IMAGE_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp']
+                if ext in ALLOWED_IMAGE_EXTENSIONS:
+                    try:
+                        from PIL import Image
+                        # Verify image integrity and magic headers
+                        img = Image.open(logo_file.stream)
+                        img.verify()
+                        logo_file.stream.seek(0)
+
+                        upload_dir = os.path.join(app.root_path, 'static', 'uploads')
+                        os.makedirs(upload_dir, exist_ok=True)
+                        filename = f"salon_logo{ext}"
+                        filepath = os.path.join(upload_dir, filename)
+                        logo_file.save(filepath)
+                        set_setting('salon_logo', filename)
+                    except Exception:
+                        flash('Corrupt or invalid image content detected. Please upload a genuine image file.', 'danger')
+                else:
+                    flash('Invalid file format. Only PNG, JPG, JPEG, and WEBP images are allowed. SVG and executable formats are restricted for security.', 'danger')
 
         flash('Salon settings updated successfully!', 'success')
         return redirect(url_for('settings_page'))

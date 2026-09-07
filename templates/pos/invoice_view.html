@@ -28,8 +28,12 @@
         <div class="row align-items-center border-bottom pb-4 mb-4">
             <div class="col-sm-7">
                 <div class="d-flex align-items-center gap-2 mb-2">
-                    <div class="brand-icon" style="width: 36px; height: 36px; font-size: 1.1rem;">
-                        <i class="bi bi-scissors"></i>
+                    <div class="brand-icon d-flex align-items-center justify-content-center overflow-hidden" style="width: 36px; height: 36px; font-size: 1.1rem;">
+                        {% if settings.salon_logo %}
+                            <img src="{{ url_for('static', filename='uploads/' + settings.salon_logo) }}" alt="Logo" style="max-height: 100%; max-width: 100%; object-fit: contain;">
+                        {% else %}
+                            <i class="bi bi-scissors"></i>
+                        {% endif %}
                     </div>
                     <h3 class="fw-bold text-dark mb-0">{{ settings.salon_name }}</h3>
                 </div>

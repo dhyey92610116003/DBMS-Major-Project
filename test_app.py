@@ -17,6 +17,11 @@ class SalonAppTestCase(unittest.TestCase):
         # Reseed database to ensure clean test state
         seed_database(reset=True)
 
+    @classmethod
+    def tearDownClass(cls):
+        # Restore clean database state after tests finish
+        seed_database(reset=True)
+
     def setUp(self):
         self.client = app.test_client()
 
