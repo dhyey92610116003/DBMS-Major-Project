@@ -7,6 +7,16 @@ def get_db():
     """Opens a new database connection if there is none yet for the current application context."""
     if 'db' not in g:
         db_path = current_app.config.get('DATABASE', Config.DATABASE)
+        if (os.environ.get('VERCEL') or os.environ.get('AWS_LAMBDA_FUNCTION_NAME')) and not os.path.exists(db_path):
+            bundled_db = os.path.join(Config.BASE_DIR, 'salon.db')
+            if os.path.exists(bundled_db):
+                import shutil
+                try:
+                    shutil.copy2(bundled_db, db_path)
+                except Exception:
+                    pass
+            else:
+                init_db(db_path)
         g.db = sqlite3.connect(db_path)
         g.db.row_factory = sqlite3.Row
         # Enable foreign key support in SQLite

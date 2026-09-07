@@ -6,10 +6,10 @@ import re
 import secrets
 import hmac
 import time
-import io
+import tempfile
 from flask import (
     Flask, render_template, request, redirect, url_for, 
-    flash, session, jsonify, g, abort
+    flash, session, jsonify, g, abort, send_from_directory
 )
 import socket
 from markupsafe import Markup
@@ -18,7 +18,12 @@ from werkzeug.security import generate_password_hash, check_password_hash
 from config import Config
 from db import get_db, close_db, query_db, execute_db, get_setting, set_setting, get_all_settings, init_db
 
-app = Flask(__name__)
+app = Flask(
+    __name__,
+    template_folder=os.path.join(Config.BASE_DIR, 'templates'),
+    static_folder=os.path.join(Config.BASE_DIR, 'static'),
+    static_url_path='/static'
+)
 app.config.from_object(Config)
 
 # Register database teardown
@@ -1693,7 +1698,10 @@ def settings_page():
                         img.verify()
                         logo_file.stream.seek(0)
 
-                        upload_dir = os.path.join(app.root_path, 'static', 'uploads')
+                        if os.environ.get('VERCEL') or os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
+                            upload_dir = os.path.join(tempfile.gettempdir(), 'uploads')
+                        else:
+                            upload_dir = os.path.join(Config.BASE_DIR, 'static', 'uploads')
                         os.makedirs(upload_dir, exist_ok=True)
                         filename = f"salon_logo{ext}"
                         filepath = os.path.join(upload_dir, filename)
@@ -1709,6 +1717,15 @@ def settings_page():
 
     settings = get_all_settings()
     return render_template('settings/index.html', settings=settings)
+
+@app.route('/static/uploads/<path:filename>')
+def serve_uploaded_logo(filename):
+    """Serve uploaded logo files dynamically in both local and serverless environments."""
+    if os.environ.get('VERCEL') or os.environ.get('AWS_LAMBDA_FUNCTION_NAME'):
+        tmp_dir = os.path.join(tempfile.gettempdir(), 'uploads')
+        if os.path.exists(os.path.join(tmp_dir, filename)):
+            return send_from_directory(tmp_dir, filename)
+    return send_from_directory(os.path.join(Config.BASE_DIR, 'static', 'uploads'), filename)
 
 @app.route('/settings/clear-all-data', methods=['POST'])
 @login_required
