@@ -100,14 +100,14 @@ def get_local_ip():
 def inject_global_settings():
     """Injects salon settings, current user, CSRF token, and local IP into all templates."""
     settings = {
-        'salon_name': get_setting('salon_name', 'Luxe Aura Salon & Spa'),
+        'salon_name': get_setting('salon_name', 'Royal Elegance Hair & Beauty'),
         'salon_tagline': get_setting('salon_tagline', 'Luxury Hair, Skin & Wellness'),
         'salon_address': get_setting('salon_address', '742 Evergreen Terrace, Suite 101'),
         'salon_phone': get_setting('salon_phone', '+91 98765 43210'),
-        'salon_email': get_setting('salon_email', 'contact@luxeaura.in'),
+        'salon_email': get_setting('salon_email', 'contact@royalelegance.in'),
         'currency_symbol': get_setting('currency_symbol', '₹'),
         'tax_rate': float(get_setting('tax_rate', '18.0') or 18.0),
-        'invoice_footer': get_setting('invoice_footer', 'Thank you for choosing Luxe Aura!'),
+        'invoice_footer': get_setting('invoice_footer', 'Thank you for choosing Royal Elegance!'),
         'salon_logo': get_setting('salon_logo', '')
     }
     
@@ -1449,7 +1449,7 @@ def generate_appointment_whatsapp_url(app_id):
     if not app_data:
         return None
 
-    salon_name = get_setting('salon_name', 'Luxe Aura Salon & Spa')
+    salon_name = get_setting('salon_name', 'Royal Elegance Hair & Beauty')
     salon_address = get_setting('salon_address', '742 Evergreen Terrace, Springfield')
     salon_phone = get_setting('salon_phone', '+91 98765 43210')
     currency_symbol = get_setting('currency_symbol', '₹')
@@ -1490,7 +1490,7 @@ def generate_bill_whatsapp_url(bill_id):
     currency_symbol = get_setting('currency_symbol', '₹')
     item_lines = "\n".join([f"• {it['service_name']} (x{it['quantity']}) - {currency_symbol}{it['total_price']:,.2f}" for it in items])
 
-    salon_name = get_setting('salon_name', 'Luxe Aura Salon & Spa')
+    salon_name = get_setting('salon_name', 'Royal Elegance Hair & Beauty')
 
     msg = (
         f"🧾 *Digital Invoice Receipt - {salon_name}* 🧾\n\n"

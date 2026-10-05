@@ -57,14 +57,14 @@ def clear_all_data(db_path=None):
 
     # Re-insert basic salon settings
     settings = [
-        ('salon_name', 'Luxe Aura Salon & Spa', 'Business display name'),
+        ('salon_name', 'Royal Elegance Hair & Beauty', 'Business display name'),
         ('salon_tagline', 'Luxury Hair, Skin & Wellness Experience', 'Tagline for invoices and headers'),
         ('salon_address', '742 Evergreen Terrace, Suite 101, Springfield', 'Physical address'),
         ('salon_phone', '+91 98765 43210', 'Contact telephone number'),
-        ('salon_email', 'contact@luxeaura.in', 'Business email address'),
+        ('salon_email', 'contact@royalelegance.in', 'Business email address'),
         ('currency_symbol', '₹', 'Currency symbol for display and billing'),
         ('tax_rate', '18.0', 'Default GST tax percentage (18%)'),
-        ('invoice_footer', 'Thank you for visiting Luxe Aura! We look forward to serving you again.', 'Footer note on printed bills')
+        ('invoice_footer', 'Thank you for visiting Royal Elegance! We look forward to serving you again.', 'Footer note on printed bills')
     ]
     for s in settings:
         cur.execute("""

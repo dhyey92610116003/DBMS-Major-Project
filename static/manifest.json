@@ -1,12 +1,12 @@
 {
-  "name": "Luxe Aura Salon & Spa Management",
-  "short_name": "Luxe Salon",
-  "description": "Professional Salon & Spa POS, Booking, Staff Payroll, and Client Management System",
+  "name": "Royal Elegance Hair & Beauty Management",
+  "short_name": "Royal Elegance",
+  "description": "Professional Salon POS, Booking, Staff Payroll, and Client Management System",
   "start_url": "/dashboard",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#090d16",
-  "theme_color": "#4f46e5",
+  "background_color": "#faf6f3",
+  "theme_color": "#5c1839",
   "icons": [
     {
       "src": "/static/img/icon-192.png",

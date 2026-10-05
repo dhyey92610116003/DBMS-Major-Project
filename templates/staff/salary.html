@@ -126,6 +126,7 @@
                                     <div class="modal-dialog">
                                         <div class="modal-content text-start">
                                             <form action="{{ url_for('salary_record') }}" method="POST">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <input type="hidden" name="staff_id" value="{{ item.staff.id }}">
                                                 <input type="hidden" name="pay_month" value="{{ selected_month }}">
                                                 <input type="hidden" name="pay_year" value="{{ selected_year }}">

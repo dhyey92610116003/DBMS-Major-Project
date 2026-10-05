@@ -16,8 +16,8 @@ async function initRevenueChart() {
 
         const ctx = canvas.getContext('2d');
         const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-        gradient.addColorStop(0, 'rgba(99, 102, 241, 0.4)');
-        gradient.addColorStop(1, 'rgba(99, 102, 241, 0.01)');
+        gradient.addColorStop(0, 'rgba(184, 50, 96, 0.22)');
+        gradient.addColorStop(1, 'rgba(184, 50, 96, 0.01)');
 
         new Chart(ctx, {
             type: 'line',
@@ -26,12 +26,12 @@ async function initRevenueChart() {
                 datasets: [{
                     label: 'Revenue',
                     data: data.data,
-                    borderColor: '#6366f1',
+                    borderColor: '#b83260',
                     borderWidth: 3,
                     backgroundColor: gradient,
                     fill: true,
                     tension: 0.35,
-                    pointBackgroundColor: '#6366f1',
+                    pointBackgroundColor: '#5c1839',
                     pointBorderColor: '#ffffff',
                     pointBorderWidth: 2,
                     pointRadius: 5,
@@ -44,7 +44,7 @@ async function initRevenueChart() {
                 plugins: {
                     legend: { display: false },
                     tooltip: {
-                        backgroundColor: '#1e293b',
+                        backgroundColor: '#2b1721',
                         titleFont: { family: 'Plus Jakarta Sans', size: 13 },
                         bodyFont: { family: 'Plus Jakarta Sans', size: 14, weight: 'bold' },
                         padding: 12,
@@ -59,13 +59,13 @@ async function initRevenueChart() {
                 scales: {
                     x: {
                         grid: { display: false },
-                        ticks: { font: { family: 'Plus Jakarta Sans', size: 12 }, color: '#64748b' }
+                        ticks: { font: { family: 'Plus Jakarta Sans', size: 12 }, color: '#78626e' }
                     },
                     y: {
-                        grid: { color: '#f1f5f9' },
+                        grid: { color: '#f5ebe8' },
                         ticks: {
                             font: { family: 'Plus Jakarta Sans', size: 12 },
-                            color: '#64748b',
+                            color: '#78626e',
                             callback: function(val) { return currencySymbol + val; }
                         },
                         beginAtZero: true
@@ -96,11 +96,12 @@ async function initTopServicesChart() {
                     label: `Total Revenue (${currencySymbol})`,
                     data: data.revenues,
                     backgroundColor: [
-                        '#6366f1',
-                        '#d97706',
-                        '#10b981',
-                        '#f43f5e',
-                        '#8b5cf6'
+                        '#5c1839',
+                        '#b83260',
+                        '#ee6055',
+                        '#b45309',
+                        '#1e7e43',
+                        '#0e7490'
                     ],
                     borderRadius: 6,
                     maxBarThickness: 32

@@ -26,7 +26,7 @@ class Config:
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'salon-mgmt-super-secret-key-2026-lux'
     DATABASE = get_database_path()
     DEBUG = os.environ.get('FLASK_DEBUG', 'True').lower() in ('true', '1')
-    SALON_NAME = 'Luxe Aura Salon & Spa'
+    SALON_NAME = 'Royal Elegance Hair & Beauty'
     DEFAULT_CURRENCY = '₹'
     DEFAULT_TAX_RATE = 18.0
 

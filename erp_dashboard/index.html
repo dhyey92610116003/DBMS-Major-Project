@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bharat Dynamics ERP - Industrial Operations & Accounting Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- MASTER DESKTOP ERP APPLICATION CONTAINER -->
+  <div class="erp-container" id="erpAppRoot">
+
+    <!-- ====================================================================
+         FIXED LEFT NAVIGATION SIDEBAR (236px width)
+         ==================================================================== -->
+    <aside class="erp-sidebar" aria-label="Main Navigation">
+      <!-- Enterprise Brand Header -->
+      <div class="sidebar-brand">
+        <div class="brand-row">
+          <div class="brand-icon-box" title="Bharat Dynamics Industrial ERP">BD</div>
+          <div class="brand-text-block">
+            <h1 class="brand-name">BHARAT DYNAMICS</h1>
+            <span class="brand-sub">Industrial & Components ERP</span>
+          </div>
+        </div>
+        <div class="branch-indicator" title="Current Manufacturing & Billing Branch">
+          <span class="branch-name" id="currentBranchDisplay">Unit 2 - Pune (Chakan)</span>
+          <span class="branch-badge">HO</span>
+        </div>
+      </div>
+
+      <!-- Navigation Modules List -->
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Operations</div>
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="#dashboard" class="nav-link active" data-nav="dashboard" id="navDashboard">
+              <svg class="nav-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+              <span class="nav-label">Dashboard</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#sales" class="nav-link" data-nav="sales" id="navSales">
+              <svg class="nav-icon" viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>
+              <span class="nav-label">Sales</span>
+              <span class="nav-pill" id="sidebarSalesCount">194</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#purchases" class="nav-link" data-nav="purchases" id="navPurchases">
+              <svg class="nav-icon" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+              <span class="nav-label">Purchases</span>
+              <span class="nav-pill">48</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#inventory" class="nav-link" data-nav="inventory" id="navInventory">
+              <svg class="nav-icon" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              <span class="nav-label">Inventory</span>
+              <span class="nav-pill alert" title="11 Items below safety stock">11 Alert</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Master Directories</div>
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="#customers" class="nav-link" data-nav="customers" id="navCustomers">
+              <svg class="nav-icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span class="nav-label">Customers</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#suppliers" class="nav-link" data-nav="suppliers" id="navSuppliers">
+              <svg class="nav-icon" viewBox="0 0 24 24"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+              <span class="nav-label">Suppliers</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#employees" class="nav-link" data-nav="employees" id="navEmployees">
+              <svg class="nav-icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span class="nav-label">Employees</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Finance & Governance</div>
+        <ul class="nav-list">
+          <li class="nav-item">
+            <a href="#accounts" class="nav-link" data-nav="accounts" id="navAccounts">
+              <svg class="nav-icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+              <span class="nav-label">Accounts & GST</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#reports" class="nav-link" data-nav="reports" id="navReports">
+              <svg class="nav-icon" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"></line><line x1="12" y1="20" x2="12" y2="4"></line><line x1="6" y1="20" x2="6" y2="14"></line></svg>
+              <span class="nav-label">Reports</span>
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="#settings" class="nav-link" data-nav="settings" id="navSettings">
+              <svg class="nav-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              <span class="nav-label">Settings</span>
+            </a>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Sidebar Status & Footer -->
+      <div class="sidebar-footer">
+        <div class="system-status">
+          <span class="status-dot-green" title="Connected to Central SQL Master DB"></span>
+          <span>Core DB Synced</span>
+        </div>
+        <div class="gst-sync-info">
+          <span>GSTIN: 27AAACB2488R1Z5</span>
+          <span title="App version">v4.8.2</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ====================================================================
+         MAIN APP CONTAINER (TOP HEADER + ACTION BAR + CONTENT)
+         ==================================================================== -->
+    <main class="erp-main-wrapper" role="main">
+
+      <!-- TOP HEADER BAR (52px) -->
+      <header class="erp-top-header">
+        <div class="header-left">
+          <nav class="breadcrumb-trail" aria-label="Breadcrumb">
+            <span>Enterprise ERP</span>
+            <span class="divider">/</span>
+            <span>Operations</span>
+            <span class="divider">/</span>
+            <span class="current-page" id="breadcrumbModule">Dashboard Overview</span>
+          </nav>
+        </div>
+
+        <!-- Global ERP Search (Ctrl+K) -->
+        <div class="header-search-wrap" role="search">
+          <svg class="search-icon-fixed" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" class="header-search-input" id="globalSearchInput" placeholder="Search Invoices, Customers, GSTIN, SKUs..." autocomplete="off">
+          <span class="search-shortcut-hint">Ctrl K</span>
+        </div>
+
+        <!-- Header Right Utilities & Profile -->
+        <div class="header-right">
+          <!-- Branch Switcher -->
+          <div class="branch-selector-wrap">
+            <button type="button" class="header-select-btn" id="btnBranchSelect" title="Switch Operating Plant / Branch">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              <span id="activeBranchText">Chakan Unit 2</span>
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+            </button>
+          </div>
+
+          <!-- FY Selector -->
+          <button type="button" class="header-select-btn" id="btnFYSelect" title="Active Financial Year">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <span>FY 2026-27 (Q3)</span>
+          </button>
+
+          <!-- Quick Create Action Button -->
+          <button type="button" class="header-btn-primary" id="btnQuickCreate" title="Create New Voucher">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            <span>+ New Voucher</span>
+          </button>
+
+          <!-- Notifications Bell -->
+          <button type="button" class="icon-btn-utility" id="btnNotificationBell" title="System Notifications & Filings" aria-label="Notifications">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+            <span class="bell-badge-count" id="notifBadgeCount">3</span>
+          </button>
+
+          <!-- User Profile -->
+          <div class="header-user-badge" id="userProfileBtn" title="Current Operator">
+            <div class="user-avatar-initials">RS</div>
+            <div class="user-details">
+              <span class="user-full-name">Rajesh Sharma</span>
+              <span class="user-role-title">Accounts & Ops Lead</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- SUBHEADER / ACTION & FILTER BAR (42px) -->
+      <section class="erp-action-bar" aria-label="Dashboard Controls">
+        <div class="action-bar-left">
+          <span class="filter-group-label">Accounting Period:</span>
+          <div class="period-pill-group" role="group" aria-label="Period Filter">
+            <button type="button" class="period-pill-btn" data-period="today">Today</button>
+            <button type="button" class="period-pill-btn" data-period="week">This Week</button>
+            <button type="button" class="period-pill-btn active" data-period="month">This Month (Sep-Oct)</button>
+            <button type="button" class="period-pill-btn" data-period="fytd">FYTD 2026-27</button>
+          </div>
+        </div>
+
+        <div class="action-bar-right">
+          <span class="last-sync-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+            <span id="lastUpdatedTimestamp">Last updated: 02 Oct 2026, 11:05 AM</span>
+          </span>
+          <button type="button" class="action-tool-btn" id="btnExportData" title="Export Ledger / Tables to CSV/Excel">
+            <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Export CSV</span>
+          </button>
+          <button type="button" class="action-tool-btn" id="btnPrintDashboard" title="Print Executive Summary Report">
+            <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>
+            <span>Print Report</span>
+          </button>
+          <button type="button" class="action-tool-btn" id="btnRefreshData" title="Refresh Live Figures">
+            <svg viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+            <span>Refresh</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- SCROLLABLE DASHBOARD CONTENT (1440x900 OPTIMIZED) -->
+      <div class="erp-content-scroll">
+
+        <!-- ================================================================
+             KPI SUMMARY BOXES (4 COMPACT RECTANGULAR CARDS)
+             ================================================================ -->
+        <section class="kpi-cards-grid" aria-label="Key Performance Indicators">
+          <!-- KPI 1: Total Sales -->
+          <article class="kpi-card" id="kpiSalesCard">
+            <div class="kpi-header">
+              <span class="kpi-title">Total Sales (MTD)</span>
+              <span class="kpi-badge trend-up" title="+11.4% vs Previous Month">
+                ▲ +11.4%
+              </span>
+            </div>
+            <div class="kpi-main-val num" id="kpiSalesVal">₹ 58,42,850.00</div>
+            <div class="kpi-footer-metrics">
+              <span><strong>194</strong> Tax Invoices</span>
+              <span class="num">Target: ₹ 65.00 L (89.8%)</span>
+            </div>
+          </article>
+
+          <!-- KPI 2: Total Orders -->
+          <article class="kpi-card" id="kpiOrdersCard">
+            <div class="kpi-header">
+              <span class="kpi-title">Production & Sales Orders</span>
+              <span class="kpi-badge trend-neutral">96.2% On-Time</span>
+            </div>
+            <div class="kpi-main-val num" id="kpiOrdersVal">216 Orders</div>
+            <div class="kpi-footer-metrics">
+              <span><strong>18</strong> Dispatched Today</span>
+              <span><strong>9</strong> In Assembly | <strong>4</strong> Hold</span>
+            </div>
+          </article>
+
+          <!-- KPI 3: Pending Receivables -->
+          <article class="kpi-card" id="kpiReceivablesCard">
+            <div class="kpi-header">
+              <span class="kpi-title">Pending Receivables (Debtors)</span>
+              <span class="kpi-badge trend-warn" title="Overdue invoices requiring follow-up">
+                14 Overdue
+              </span>
+            </div>
+            <div class="kpi-main-val num" id="kpiReceivablesVal">₹ 18,65,420.00</div>
+            <div class="kpi-footer-metrics">
+              <span>Overdue &gt;30D: <strong class="num">₹ 3,42,100.00</strong></span>
+              <span>Avg DSO: <strong>29 Days</strong></span>
+            </div>
+          </article>
+
+          <!-- KPI 4: Inventory Status -->
+          <article class="kpi-card" id="kpiInventoryCard">
+            <div class="kpi-header">
+              <span class="kpi-title">Inventory Valuation & Status</span>
+              <span class="kpi-badge trend-alert" title="Items below safety stock">
+                11 Reorder Alerts
+              </span>
+            </div>
+            <div class="kpi-main-val num" id="kpiInventoryVal">₹ 89,20,500.00</div>
+            <div class="kpi-footer-metrics">
+              <span><strong>482</strong> Active SKUs</span>
+              <span><strong>2</strong> Critical Stockouts</span>
+            </div>
+          </article>
+        </section>
+
+        <!-- ================================================================
+             TWO-COLUMN OPERATIONAL LAYOUT (Left: 70%, Right: 30%)
+             ================================================================ -->
+        <div class="dashboard-grid-layout">
+
+          <!-- LEFT COLUMN: CHART & PRIMARY ENTERPRISE DATA TABLES -->
+          <div class="dashboard-main-col">
+
+            <!-- 1. SALES TURNOVER VS REALIZATION (DUAL SERIES PRACTICAL CHART) -->
+            <section class="erp-panel" id="panelSalesChart">
+              <div class="panel-head">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Sales Turnover vs. Collection Realization</h2>
+                  <span class="panel-tag-count">Last 6 Months (FY 2026-27)</span>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="panel-btn-xs active" id="btnChartMonthly">Monthly</button>
+                  <button type="button" class="panel-btn-xs" id="btnChartQuarterly">Quarterly</button>
+                </div>
+              </div>
+
+              <div class="chart-body-container">
+                <!-- Summary bar above chart -->
+                <div class="chart-stats-summary-bar">
+                  <div class="chart-stat-item">
+                    <span class="chart-stat-label">Total Invoiced (H1)</span>
+                    <span class="chart-stat-val c-sales num">₹ 3,42,10,000.00</span>
+                  </div>
+                  <div class="chart-stat-item">
+                    <span class="chart-stat-label">Total Bank Realized</span>
+                    <span class="chart-stat-val c-collected num">₹ 3,18,65,400.00</span>
+                  </div>
+                  <div class="chart-stat-item">
+                    <span class="chart-stat-label">Unrealized Gap</span>
+                    <span class="chart-stat-val c-variance num">₹ 23,44,600.00 (6.8%)</span>
+                  </div>
+                  <div class="chart-stat-item">
+                    <span class="chart-stat-label">GST Tax Collected</span>
+                    <span class="chart-stat-val num">₹ 52,14,800.00</span>
+                  </div>
+                </div>
+
+                <!-- Canvas Chart -->
+                <div class="chart-canvas-wrap">
+                  <canvas id="salesCollectionCanvas" width="850" height="200"></canvas>
+                </div>
+
+                <!-- Clean Corporate Chart Legend -->
+                <div class="chart-legend-row">
+                  <div class="legend-item">
+                    <span class="legend-swatch swatch-sales"></span>
+                    <span>Gross Invoiced Sales (₹ Lakhs)</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-swatch swatch-collection"></span>
+                    <span>Bank Collection Realized (₹ Lakhs)</span>
+                  </div>
+                  <div class="legend-item">
+                    <span class="legend-swatch swatch-target"></span>
+                    <span>Monthly Sales Target (₹ 55 L)</span>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. RECENT GST SALES TRANSACTIONS DATA TABLE -->
+            <section class="erp-panel" id="panelRecentSales">
+              <div class="panel-head">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Recent Sales Invoices & GST Vouchers</h2>
+                  <span class="panel-tag-count" id="invoiceRowCountBadge">8 of 194 Vouchers</span>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="panel-btn-xs" id="btnExportInvoiceList">Export List</button>
+                  <button type="button" class="panel-btn-xs primary-subtle" id="btnNewInvoiceAction">+ Create Invoice</button>
+                </div>
+              </div>
+
+              <!-- Table Filter Toolbar -->
+              <div class="table-filter-toolbar">
+                <div class="table-filter-left">
+                  <div class="table-search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    <input type="text" id="invoiceTableSearch" placeholder="Filter by invoice no, customer, GSTIN...">
+                  </div>
+
+                  <select class="table-select-filter" id="invoiceStatusFilter" title="Filter by Payment Status">
+                    <option value="ALL">All Statuses (194)</option>
+                    <option value="PAID">Paid Only (142)</option>
+                    <option value="PARTIAL">Partial Payment (24)</option>
+                    <option value="OVERDUE">Overdue &gt;30D (18)</option>
+                    <option value="UNPAID">Unpaid / Due (10)</option>
+                  </select>
+
+                  <select class="table-select-filter" id="invoiceTypeFilter" title="Filter by Voucher Type">
+                    <option value="ALL">All Document Types</option>
+                    <option value="TAX_INV">Tax Invoice (B2B)</option>
+                    <option value="EXPORT_INV">Export Invoice (LUT)</option>
+                    <option value="BILL_SUPPLY">Bill of Supply</option>
+                  </select>
+                </div>
+
+                <div class="table-filter-right">
+                  <span class="num" style="font-size: 11px; color: var(--text-secondary);">Page 1 of 25</span>
+                </div>
+              </div>
+
+              <!-- Data Table -->
+              <div class="table-container-responsive">
+                <table class="erp-data-table" id="invoicesTable" aria-label="Sales Invoices">
+                  <thead>
+                    <tr>
+                      <th style="width: 32px;" class="text-center">
+                        <input type="checkbox" id="checkAllInvoices" title="Select All">
+                      </th>
+                      <th class="sortable" data-sort="invNo">Invoice No. ▾</th>
+                      <th class="sortable" data-sort="date">Date & Time</th>
+                      <th class="sortable" data-sort="customer">Customer Name & GSTIN</th>
+                      <th>HSN/SAC</th>
+                      <th class="text-right sortable" data-sort="taxable">Taxable (₹)</th>
+                      <th class="text-right">GST (₹)</th>
+                      <th class="text-right sortable" data-sort="total">Total Amt (₹)</th>
+                      <th class="text-center">Payment Status</th>
+                      <th class="text-center">E-Way Bill</th>
+                      <th class="text-right" style="width: 100px;">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invoicesTableBody">
+                    <!-- Populated by JavaScript with realistic Indian enterprise records -->
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Pagination Footer -->
+              <div class="table-pagination-footer">
+                <div class="pagination-info">
+                  Showing <span class="num">1</span> to <span class="num">8</span> of <span class="num">194</span> invoices | Total Billed: <strong class="num">₹ 58,42,850.00</strong>
+                </div>
+                <div class="pagination-controls">
+                  <button type="button" class="page-btn" disabled>&lt; Prev</button>
+                  <button type="button" class="page-btn active">1</button>
+                  <button type="button" class="page-btn">2</button>
+                  <button type="button" class="page-btn">3</button>
+                  <span style="padding: 0 4px;">...</span>
+                  <button type="button" class="page-btn">25</button>
+                  <button type="button" class="page-btn">Next &gt;</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. LOW-STOCK INVENTORY TABLE -->
+            <section class="erp-panel" id="panelLowStock">
+              <div class="panel-head">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Low-Stock Inventory & Safety Reorder Alerts</h2>
+                  <span class="panel-tag-count" style="background-color: var(--status-overdue-bg); color: var(--status-overdue-text); border-color: var(--status-overdue-border);">11 SKUs Critical</span>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="panel-btn-xs" id="btnBulkReorder">Bulk Auto-PO</button>
+                  <button type="button" class="panel-btn-xs" id="btnStockValuation">Stock Valuation</button>
+                </div>
+              </div>
+
+              <div class="table-container-responsive">
+                <table class="erp-data-table" id="lowStockTable" aria-label="Low Stock Items">
+                  <thead>
+                    <tr>
+                      <th>SKU / Part Code</th>
+                      <th>Item Description</th>
+                      <th>Category</th>
+                      <th>Warehouse</th>
+                      <th class="text-right">Current Stock</th>
+                      <th class="text-right">Safety Min</th>
+                      <th class="text-center" style="width: 80px;">Deficit</th>
+                      <th>Preferred Supplier</th>
+                      <th class="text-right">Lead Time</th>
+                      <th class="text-center">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="lowStockTableBody">
+                    <!-- Populated by JavaScript -->
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+          </div>
+
+          <!-- RIGHT COLUMN: PENDING INVOICES, GST STATUTORY, BANK LIQUIDITY -->
+          <div class="dashboard-side-col">
+
+            <!-- 1. PENDING VENDOR PAYABLES (BILLS DUE) -->
+            <section class="erp-panel" id="panelVendorPayables">
+              <div class="panel-head">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Vendor Payables Due This Week</h2>
+                  <span class="panel-tag-count">6 Bills</span>
+                </div>
+                <div class="panel-actions">
+                  <button type="button" class="panel-btn-xs" id="btnPaymentSchedule">Pay Schedule</button>
+                </div>
+              </div>
+
+              <div class="payables-list" id="payablesListContainer">
+                <!-- Populated via JavaScript with Indian suppliers (Steel, Bearings, Electricals) -->
+              </div>
+
+              <div class="table-pagination-footer" style="background-color: var(--bg-subtle);">
+                <span>Total Due &lt; 7 Days:</span>
+                <strong class="num" style="color: var(--navy-primary); font-size: 12px;">₹ 12,48,250.00</strong>
+              </div>
+            </section>
+
+            <!-- 2. GST STATUTORY COMPLIANCE & PORTAL SYNC TRACKER -->
+            <section class="erp-panel" id="panelGstCompliance">
+              <div class="panel-head">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Statutory & GST Compliance</h2>
+                </div>
+                <span class="status-pill eway-active" title="Connected to NIC e-Invoice & e-Way API">API ACTIVE</span>
+              </div>
+
+              <div class="gst-compliance-card">
+                <!-- GSTR-1 -->
+                <div class="gst-item-row">
+                  <div class="gst-item-meta">
+                    <span class="gst-form-name">GSTR-1 (Outward Supplies)</span>
+                    <span class="gst-period-tag">Period: Sep 2026 | Due: 11 Oct 2026</span>
+                  </div>
+                  <span class="gst-status-badge filed">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                    Filed (ARN: 270926)
+                  </span>
+                </div>
+
+                <!-- GSTR-3B -->
+                <div class="gst-item-row">
+                  <div class="gst-item-meta">
+                    <span class="gst-form-name">GSTR-3B (Summary Return)</span>
+                    <span class="gst-period-tag">Period: Sep 2026 | Due: 20 Oct 2026</span>
+                  </div>
+                  <span class="gst-status-badge due">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+                    Due in 18 Days
+                  </span>
+                </div>
+
+                <!-- GSTR-2B Input Tax Credit -->
+                <div class="itc-credit-box">
+                  <div class="itc-title">
+                    <strong>GSTR-2B ITC Available:</strong><br>
+                    <span style="font-size: 10px; color: var(--text-muted);">Auto-matched with Vendor GSTR-1</span>
+                  </div>
+                  <div class="itc-amount num">₹ 6,14,920.00</div>
+                </div>
+
+                <!-- E-Way Bill & E-Invoicing Status -->
+                <div style="font-size: 11px; color: var(--text-secondary); display: flex; justify-content: space-between; border-top: 1px solid var(--border-subtle); padding-top: 6px;">
+                  <span>Govt. IRN Sandbox / Live:</span>
+                  <strong style="color: #15803d;">LIVE (27AAACB2488R1Z5)</strong>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. LIQUID BANK & CASH BALANCES -->
+            <section class="erp-panel" id="panelBankLiquidity">
+              <div class="panel-head">
+                <div class="panel-title-wrap">
+                  <h2 class="panel-title">Liquid Cash & Bank Accounts</h2>
+                </div>
+                <button type="button" class="panel-btn-xs" id="btnReconcileBank">Reconcile</button>
+              </div>
+
+              <div class="bank-accounts-wrap">
+                <!-- HDFC Current Account -->
+                <div class="bank-row-item">
+                  <div class="bank-meta">
+                    <span class="bank-account-name">HDFC Bank Ltd.</span>
+                    <span class="bank-acc-no">A/C: 50200084918204 (Chakan Br.)</span>
+                  </div>
+                  <div>
+                    <div class="bank-balance-num num">₹ 34,18,920.50</div>
+                    <div class="bank-type-tag">Primary Operating A/C</div>
+                  </div>
+                </div>
+
+                <!-- State Bank of India CC -->
+                <div class="bank-row-item">
+                  <div class="bank-meta">
+                    <span class="bank-account-name">State Bank of India</span>
+                    <span class="bank-acc-no">CC A/C: 38291048123 (SME Pune)</span>
+                  </div>
+                  <div>
+                    <div class="bank-balance-num num" style="color: #1b6327;">₹ 18,40,110.00</div>
+                    <div class="bank-type-tag">Sanction Limit: ₹ 50.00 L</div>
+                  </div>
+                </div>
+
+                <!-- ICICI Operational -->
+                <div class="bank-row-item">
+                  <div class="bank-meta">
+                    <span class="bank-account-name">ICICI Bank Ltd.</span>
+                    <span class="bank-acc-no">A/C: 004505019284 (Industrial)</span>
+                  </div>
+                  <div>
+                    <div class="bank-balance-num num">₹ 6,85,400.00</div>
+                    <div class="bank-type-tag">Vendor Payout Escrow</div>
+                  </div>
+                </div>
+
+                <!-- Petty Cash -->
+                <div class="bank-row-item" style="background-color: var(--bg-subtle);">
+                  <div class="bank-meta">
+                    <span class="bank-account-name">Factory Petty Cash</span>
+                    <span class="bank-acc-no">Vault Safe - Chakan Unit 2</span>
+                  </div>
+                  <div>
+                    <div class="bank-balance-num num">₹ 42,500.00</div>
+                    <div class="bank-type-tag">Cash In Hand</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-pagination-footer" style="background-color: var(--bg-subtle);">
+                <span>Total Available Liquidity:</span>
+                <strong class="num" style="color: var(--text-main); font-size: 12px;">₹ 59,86,930.50</strong>
+              </div>
+            </section>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 1: AUTHENTIC INDIAN GST TAX INVOICE PREVIEW
+       ====================================================================== -->
+  <div class="modal-overlay" id="taxInvoiceModal" role="dialog" aria-modal="true" aria-labelledby="taxInvoiceTitle">
+    <div class="modal-dialog">
+      <div class="modal-header-bar">
+        <div class="modal-header-title">
+          <span id="taxInvoiceTitle">Tax Invoice Preview</span>
+          <span class="sub-tag" id="invModalBadge">ORIGINAL FOR RECIPIENT</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnCloseInvModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="modal-body-scroll">
+        <!-- Authentic Indian GST Tax Invoice Sheet -->
+        <div class="tax-invoice-sheet" id="taxInvoicePrintable">
+          <div class="inv-header-title">TAX INVOICE</div>
+
+          <div class="inv-company-grid">
+            <div>
+              <div class="inv-seller-name">BHARAT DYNAMICS &amp; INDUSTRIAL CORP.</div>
+              <div>Plot No. 44, Chakan Industrial Area, Phase II,</div>
+              <div>Taluka Khed, Pune - 410501, Maharashtra, India</div>
+              <div><strong>GSTIN:</strong> 27AAACB2488R1Z5 | <strong>PAN:</strong> AAACB2488R</div>
+              <div><strong>State:</strong> Maharashtra (Code: 27)</div>
+            </div>
+            <div>
+              <div class="inv-field-row">
+                <span class="inv-field-label">Invoice No:</span>
+                <strong class="code" id="invModalNo">INV/26-27/1048</strong>
+              </div>
+              <div class="inv-field-row">
+                <span class="inv-field-label">Invoice Date:</span>
+                <span class="date" id="invModalDate">02-Oct-2026</span>
+              </div>
+              <div class="inv-field-row">
+                <span class="inv-field-label">State Code:</span>
+                <span>27 (Maharashtra)</span>
+              </div>
+              <div class="inv-field-row">
+                <span class="inv-field-label">E-Way Bill No:</span>
+                <span class="code" id="invModalEway">241088492019</span>
+              </div>
+              <div class="inv-field-row">
+                <span class="inv-field-label">Dispatch Through:</span>
+                <span>VRL Logistics (MH-14-BT-9102)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="inv-parties-grid">
+            <div class="inv-party-col">
+              <div class="inv-party-header">Details of Receiver / Billed to:</div>
+              <div id="invModalBilledTo">
+                <strong>Apex Precision Tools Ltd</strong><br>
+                Gat No. 128, MIDC Bhosari, Pune - 411026<br>
+                GSTIN: 27AAACT9812G1ZF<br>
+                State: Maharashtra (Code: 27)
+              </div>
+            </div>
+            <div class="inv-party-col">
+              <div class="inv-party-header">Details of Consignee / Shipped to:</div>
+              <div id="invModalShippedTo">
+                <strong>Apex Precision Tools Ltd (Plant 2)</strong><br>
+                Plot 19, Chakan Phase 1, Pune - 410501<br>
+                GSTIN: 27AAACT9812G1ZF<br>
+                State: Maharashtra (Code: 27)
+              </div>
+            </div>
+          </div>
+
+          <table class="inv-items-table">
+            <thead>
+              <tr>
+                <th style="width: 25px;">#</th>
+                <th>Description of Goods / Services</th>
+                <th>HSN</th>
+                <th class="text-right">Qty</th>
+                <th class="text-right">Rate (₹)</th>
+                <th class="text-right">Taxable (₹)</th>
+                <th class="text-right">CGST</th>
+                <th class="text-right">SGST</th>
+                <th class="text-right">Total (₹)</th>
+              </tr>
+            </thead>
+            <tbody id="invModalItemsTbody">
+              <!-- Line items injected via JS -->
+            </tbody>
+          </table>
+
+          <div class="inv-summary-flex">
+            <div class="inv-bank-details">
+              <strong>Bank Details for NEFT / RTGS:</strong><br>
+              Bank Name: HDFC Bank Ltd (Chakan Branch)<br>
+              A/C Name: Bharat Dynamics &amp; Industrial Corp<br>
+              A/C No: 50200084918204 | IFSC: HDFC0001248<br>
+              UPI ID: bharatdynamics@hdfcbank
+            </div>
+            <div class="inv-totals-box">
+              <div class="inv-total-line">
+                <span>Sub-Total Taxable:</span>
+                <span class="num" id="invModalSubtotal">₹ 2,45,000.00</span>
+              </div>
+              <div class="inv-total-line">
+                <span>CGST (9.0%):</span>
+                <span class="num" id="invModalCgst">₹ 22,050.00</span>
+              </div>
+              <div class="inv-total-line">
+                <span>SGST (9.0%):</span>
+                <span class="num" id="invModalSgst">₹ 22,050.00</span>
+              </div>
+              <div class="inv-total-line">
+                <span>Round Off:</span>
+                <span class="num">₹ 0.00</span>
+              </div>
+              <div class="inv-total-line grand">
+                <span>Grand Total:</span>
+                <span class="num" id="invModalGrandTotal">₹ 2,89,100.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="inv-sign-block">
+            <div class="inv-stamp-zone">
+              * This is a computer generated invoice and validated through GST IRN Sandbox.<br>
+              Terms: Payment strictly within 30 days. Interest @ 18% p.a. applicable after due date.
+            </div>
+            <div class="inv-author-sign">
+              <strong>For Bharat Dynamics &amp; Industrial Corp</strong><br><br><br>
+              <span>Authorized Signatory</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer-bar">
+        <button type="button" class="btn-secondary" id="btnModalCloseSecondary">Close</button>
+        <button type="button" class="btn-primary" id="btnModalPrintInvoice">
+          Print / PDF Tax Invoice
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: QUICK PURCHASE ORDER CREATION
+       ====================================================================== -->
+  <div class="modal-overlay" id="createPoModal" role="dialog" aria-modal="true" aria-labelledby="createPoTitle">
+    <div class="modal-dialog modal-sm">
+      <div class="modal-header-bar">
+        <div class="modal-header-title">
+          <span id="createPoTitle">Generate Purchase Order (PO)</span>
+        </div>
+        <button type="button" class="modal-close-btn" id="btnClosePoModal">&times;</button>
+      </div>
+
+      <form id="createPoForm">
+        <div class="modal-body-scroll">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="poNumberInput">PO Number</label>
+              <input type="text" class="form-control" id="poNumberInput" value="PO/26-27/0512" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="poDateInput">PO Date</label>
+              <input type="text" class="form-control" id="poDateInput" value="02-Oct-2026" readonly>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label" for="poSupplierSelect">Selected Supplier / Vendor</label>
+            <select class="form-control" id="poSupplierSelect" required>
+              <option value="Balaji Industrial Hardware, Mumbai">Balaji Industrial Hardware, Mumbai (GSTIN: 27AABCB9102K1Z9)</option>
+              <option value="Rajesh Steels & Alloys Pvt Ltd, Pune">Rajesh Steels &amp; Alloys Pvt Ltd, Pune (GSTIN: 27AAACR4412B1ZA)</option>
+              <option value="Kirloskar Pneumatic Co, Pune">Kirloskar Pneumatic Co, Pune (GSTIN: 27AAACK3102H1ZZ)</option>
+              <option value="SKF India Bearing Depot, Pune">SKF India Bearing Depot, Pune (GSTIN: 27AAACS1029P1ZK)</option>
+            </select>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="poSkuInput">Item SKU</label>
+              <input type="text" class="form-control" id="poSkuInput" value="MEC-BRG-6204-2RS" readonly>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="poWarehouseInput">Delivery Destination</label>
+              <input type="text" class="form-control" id="poWarehouseInput" value="Chakan WH-A2" readonly>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 12px;">
+            <label class="form-label" for="poItemDescInput">Item Description</label>
+            <input type="text" class="form-control" id="poItemDescInput" value="Deep Groove Ball Bearing 20x47x14mm" readonly>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label" for="poQtyInput">Order Quantity</label>
+              <input type="number" class="form-control num" id="poQtyInput" value="200" min="1" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="poRateInput">Unit Rate Excl. GST (₹)</label>
+              <input type="number" class="form-control num" id="poRateInput" value="340.00" step="0.5" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="poPaymentTerms">Payment Terms</label>
+            <select class="form-control" id="poPaymentTerms">
+              <option>Net 30 Days after GRN Verification</option>
+              <option>Net 15 Days against Delivery</option>
+              <option>Advance 20%, Balance against Bill</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer-bar">
+          <button type="button" class="btn-secondary" id="btnCancelPoModal">Cancel</button>
+          <button type="submit" class="btn-primary" id="btnSubmitPo">Create &amp; Dispatch PO</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: COMMAND PALETTE (CTRL + K) SEARCH
+       ====================================================================== -->
+  <div class="modal-overlay" id="cmdPaletteModal" role="dialog" aria-modal="true">
+    <div class="modal-dialog modal-sm">
+      <input type="text" class="cmd-palette-input" id="cmdPaletteSearch" placeholder="Type to search transactions, customers, vouchers, reports...">
+      <ul class="cmd-results-list" id="cmdResultsList">
+        <!-- Populated via JS -->
+      </ul>
+      <div class="modal-footer-bar" style="justify-content: space-between; font-size: 11px; color: var(--text-muted);">
+        <span>Use ↑ ↓ to navigate, Enter to select</span>
+        <span>Esc to dismiss</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NOTIFICATIONS FLYOUT DROPDOWN -->
+  <div class="notifications-flyout" id="notificationsFlyout">
+    <div class="notif-header">
+      <span>System Alerts &amp; Compliance</span>
+      <span style="font-size: 11px; color: var(--navy-primary); cursor: pointer;" id="btnClearNotifs">Mark read</span>
+    </div>
+    <div class="notif-item">
+      <strong>GSTR-3B Return Due:</strong> Summary return for Sep 2026 due on 20 Oct 2026.
+      <div class="notif-time">12 mins ago &bull; Statutory Alert</div>
+    </div>
+    <div class="notif-item">
+      <strong>PO #PO/26-27/0508 Approved:</strong> Kirloskar Pneumatics order confirmed by GM Operations.
+      <div class="notif-time">45 mins ago &bull; Procurement</div>
+    </div>
+    <div class="notif-item">
+      <strong>Low Stock Threshold:</strong> Deep Groove Ball Bearing reached safety level (42 Pcs left).
+      <div class="notif-time">2 hours ago &bull; Inventory Alert</div>
+    </div>
+  </div>
+
+  <!-- SYSTEM TOAST MESSAGE -->
+  <div class="erp-toast" id="erpToast" role="alert">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+    <span id="erpToastMsg">Transaction updated successfully.</span>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="app.js"></script>
+</body>
+</html>

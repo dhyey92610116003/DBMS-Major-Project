@@ -1,10 +1,11 @@
+
 import os
 import sys
 from config import Config
 
 def main():
     print("=" * 60)
-    print("   Luxe Aura Salon & Spa - Management System")
+    print("   Royal Elegance Hair & Beauty - Management System")
     print("=" * 60)
     
     # Check if database exists, if not seed it automatically
@@ -31,7 +32,7 @@ def main():
     print("  Administrator:  admin / admin123")
     print("  Receptionist:   reception / reception123")
     print("=" * 60)
-    print("📱 On phone: Open the mobile URL above, then tap 'Install App' or 'Add to Home Screen'!")
+    print("[+] On phone: Open the mobile URL above, then tap 'Install App' or 'Add to Home Screen'!")
     print("=" * 60)
     
     from app import app

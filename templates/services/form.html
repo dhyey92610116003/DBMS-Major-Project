@@ -17,6 +17,7 @@
             </div>
             <div class="card-body p-4">
                 <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label class="form-label fw-bold small text-muted">Service Category <span class="text-danger">*</span></label>
                         <select name="category_id" class="form-select" required>

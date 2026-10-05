@@ -24,13 +24,13 @@
     <div class="row g-3 mb-4">
         <!-- Today's Revenue -->
         <div class="col-xl-3 col-sm-6">
-            <div class="card stat-card card-hover h-100 border-0">
+            <div class="card stat-card card-hover h-100">
                 <div>
                     <span class="stat-title text-primary"><i class="bi bi-wallet2 me-1"></i> Today's Revenue</span>
-                    <div class="stat-val text-dark">{{ rev_today | currency }}</div>
+                    <div class="stat-val">{{ rev_today | currency }}</div>
                     <small class="text-success fw-semibold"><i class="bi bi-arrow-up-right me-1"></i> Daily cash & digital inflow</small>
                 </div>
-                <div class="stat-icon-wrapper text-white" style="background: linear-gradient(135deg, #4f46e5, #6366f1); box-shadow: 0 4px 12px rgba(79, 70, 229, 0.3);">
+                <div class="stat-icon-wrapper" style="background-color: var(--primary-color);">
                     <i class="bi bi-cash-coin"></i>
                 </div>
             </div>
@@ -38,13 +38,13 @@
 
         <!-- Month-to-Date Revenue -->
         <div class="col-xl-3 col-sm-6">
-            <div class="card stat-card card-hover h-100 border-0">
+            <div class="card stat-card card-hover h-100">
                 <div>
-                    <span class="stat-title text-success"><i class="bi bi-graph-up-arrow me-1"></i> Monthly Revenue</span>
-                    <div class="stat-val text-dark">{{ rev_month | currency }}</div>
+                    <span class="stat-title text-rose"><i class="bi bi-graph-up-arrow me-1"></i> Monthly Revenue</span>
+                    <div class="stat-val">{{ rev_month | currency }}</div>
                     <small class="text-muted"><i class="bi bi-calendar-month me-1"></i> Current billing cycle</small>
                 </div>
-                <div class="stat-icon-wrapper text-white" style="background: linear-gradient(135deg, #059669, #10b981); box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);">
+                <div class="stat-icon-wrapper" style="background-color: var(--accent-rose);">
                     <i class="bi bi-currency-rupee"></i>
                 </div>
             </div>
@@ -52,13 +52,13 @@
 
         <!-- Appointments Today -->
         <div class="col-xl-3 col-sm-6">
-            <div class="card stat-card card-hover h-100 border-0">
+            <div class="card stat-card card-hover h-100">
                 <div>
-                    <span class="stat-title text-warning"><i class="bi bi-clock-history me-1"></i> Today's Bookings</span>
-                    <div class="stat-val text-dark">{{ app_today }}</div>
-                    <small class="text-warning fw-bold">{{ app_pending_today }} pending / scheduled</small>
+                    <span class="stat-title text-coral"><i class="bi bi-clock-history me-1"></i> Today's Bookings</span>
+                    <div class="stat-val">{{ app_today }}</div>
+                    <small class="fw-bold text-coral">{{ app_pending_today }} pending / scheduled</small>
                 </div>
-                <div class="stat-icon-wrapper text-white" style="background: linear-gradient(135deg, #f59e0b, #d97706); box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);">
+                <div class="stat-icon-wrapper" style="background-color: var(--accent-coral);">
                     <i class="bi bi-calendar-check-fill"></i>
                 </div>
             </div>
@@ -66,13 +66,13 @@
 
         <!-- Active Clients in CRM -->
         <div class="col-xl-3 col-sm-6">
-            <div class="card stat-card card-hover h-100 border-0">
+            <div class="card stat-card card-hover h-100">
                 <div>
-                    <span class="stat-title text-info"><i class="bi bi-people me-1"></i> Total Customers</span>
-                    <div class="stat-val text-dark">{{ total_customers }}</div>
-                    <small class="text-muted"><a href="{{ url_for('customers_list') }}" class="text-decoration-none text-primary fw-semibold">View CRM Directory &rarr;</a></small>
+                    <span class="stat-title" style="color: var(--accent-amber);"><i class="bi bi-people me-1"></i> Total Customers</span>
+                    <div class="stat-val">{{ total_customers }}</div>
+                    <small class="text-muted"><a href="{{ url_for('customers_list') }}" class="text-decoration-none fw-semibold text-rose">View CRM Directory &rarr;</a></small>
                 </div>
-                <div class="stat-icon-wrapper text-white" style="background: linear-gradient(135deg, #0891b2, #06b6d4); box-shadow: 0 4px 12px rgba(8, 145, 178, 0.3);">
+                <div class="stat-icon-wrapper" style="background-color: var(--accent-amber);">
                     <i class="bi bi-person-heart"></i>
                 </div>
             </div>
@@ -169,18 +169,21 @@
                                     <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
                                         <li>
                                             <form action="{{ url_for('staff_toggle_status', id=stf.id) }}" method="POST">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <input type="hidden" name="status" value="available">
                                                 <button type="submit" class="dropdown-item text-success py-2"><i class="bi bi-check-circle me-2"></i>Set Available</button>
                                             </form>
                                         </li>
                                         <li>
                                             <form action="{{ url_for('staff_toggle_status', id=stf.id) }}" method="POST">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <input type="hidden" name="status" value="busy">
                                                 <button type="submit" class="dropdown-item text-danger py-2"><i class="bi bi-dash-circle me-2"></i>In Service (Busy)</button>
                                             </form>
                                         </li>
                                         <li>
                                             <form action="{{ url_for('staff_toggle_status', id=stf.id) }}" method="POST">
+                                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                                 <input type="hidden" name="status" value="on_leave">
                                                 <button type="submit" class="dropdown-item text-warning py-2"><i class="bi bi-pause-circle me-2"></i>On Leave</button>
                                             </form>

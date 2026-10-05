@@ -38,14 +38,14 @@ def seed_database(db_path=None, reset=True):
 
     # 2. Seed Settings
     settings = [
-        ('salon_name', 'Luxe Aura Salon & Spa', 'Business display name'),
+        ('salon_name', 'Royal Elegance Hair & Beauty', 'Business display name'),
         ('salon_tagline', 'Luxury Hair, Skin & Wellness Experience', 'Tagline for invoices and headers'),
         ('salon_address', '742 Evergreen Terrace, Suite 101, Springfield', 'Physical address'),
         ('salon_phone', '+91 98765 43210', 'Contact telephone number'),
-        ('salon_email', 'contact@luxeaura.in', 'Business email address'),
+        ('salon_email', 'contact@royalelegance.in', 'Business email address'),
         ('currency_symbol', '₹', 'Currency symbol for display and billing'),
         ('tax_rate', '18.0', 'Default GST tax percentage'),
-        ('invoice_footer', 'Thank you for choosing Luxe Aura! Follow us @luxeaura for styling tips.', 'Footer note on printed bills')
+        ('invoice_footer', 'Thank you for choosing Royal Elegance! Follow us @royalelegance for styling tips.', 'Footer note on printed bills')
     ]
     for s in settings:
         cur.execute("""

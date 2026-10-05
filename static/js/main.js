@@ -7,20 +7,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 1. Universal Sidebar Toggle (Desktop Collapse & Mobile Offcanvas)
     const sidebarToggle = document.getElementById('sidebarToggle');
+    const sidebarCloseBtn = document.getElementById('sidebarCloseBtn');
+    const mobileMenuMoreBtn = document.getElementById('mobileMenuMoreBtn');
     const sidebar = document.getElementById('sidebar');
     const backdrop = document.getElementById('sidebarBackdrop');
+
+    function openMobileSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.add('active');
+        if (backdrop) backdrop.classList.add('active');
+        document.body.classList.add('sidebar-open');
+    }
+
+    function closeMobileSidebar() {
+        if (!sidebar) return;
+        sidebar.classList.remove('active');
+        if (backdrop) backdrop.classList.remove('active');
+        document.body.classList.remove('sidebar-open');
+    }
 
     function toggleSidebar() {
         if (!sidebar) return;
         if (window.innerWidth <= 992) {
-            // Mobile toggle
-            const isActive = sidebar.classList.toggle('active');
-            if (backdrop) {
-                if (isActive) {
-                    backdrop.classList.add('active');
-                } else {
-                    backdrop.classList.remove('active');
-                }
+            if (sidebar.classList.contains('active')) {
+                closeMobileSidebar();
+            } else {
+                openMobileSidebar();
             }
         } else {
             // Desktop toggle (Collapse / Expand)
@@ -35,20 +47,39 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    if (backdrop) {
-        backdrop.addEventListener('click', () => {
-            if (sidebar) sidebar.classList.remove('active');
-            backdrop.classList.remove('active');
+    if (sidebarCloseBtn) {
+        sidebarCloseBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            closeMobileSidebar();
         });
     }
+
+    if (mobileMenuMoreBtn) {
+        mobileMenuMoreBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            openMobileSidebar();
+        });
+    }
+
+    if (backdrop) {
+        backdrop.addEventListener('click', () => {
+            closeMobileSidebar();
+        });
+    }
+
+    // Close on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar && sidebar.classList.contains('active')) {
+            closeMobileSidebar();
+        }
+    });
 
     // Close mobile sidebar on nav link click
     const navLinks = document.querySelectorAll('#sidebar .nav-link');
     navLinks.forEach(link => {
         link.addEventListener('click', () => {
-            if (window.innerWidth <= 992 && sidebar) {
-                sidebar.classList.remove('active');
-                if (backdrop) backdrop.classList.remove('active');
+            if (window.innerWidth <= 992) {
+                closeMobileSidebar();
             }
         });
     });

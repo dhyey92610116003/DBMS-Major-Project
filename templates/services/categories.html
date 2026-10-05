@@ -23,6 +23,7 @@
                 </div>
                 <div class="card-body p-3">
                     <form action="{{ url_for('categories_manage') }}" method="POST">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <input type="hidden" name="action" value="add">
                         
                         <div class="mb-3">
@@ -81,6 +82,7 @@
                                     </td>
                                     <td class="text-end">
                                         <form action="{{ url_for('categories_manage') }}" method="POST" class="d-inline" onsubmit="return confirm('Deleting category may affect linked services. Continue?');">
+                                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                                             <input type="hidden" name="action" value="delete">
                                             <input type="hidden" name="category_id" value="{{ cat.id }}">
                                             <button type="submit" class="btn btn-sm btn-outline-danger py-1" title="Delete Category">
